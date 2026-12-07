@@ -86,6 +86,17 @@ run, edit in Studio and only re-seed when you have changed `src/content/seed.ts`
 Documents you create yourself in Studio are never touched. Starter documents from earlier seeds that
 are no longer used (listed in `retiredIds` in `src/content/seed.ts`) are deleted.
 
+If the dataset still has documents from an earlier portfolio (for example "Untitled" projects in
+Studio), add `--clean`. It also deletes every other document of the site's content types, and stale
+drafts of the seeded ones. List them first, then run it:
+
+```bash
+npm run seed -- --dry-run --clean
+npm run seed -- --clean
+```
+
+Only use `--clean` before you start adding your own documents in Studio: it deletes those too.
+
 If it fails, the one-line message says why: dataset missing, token invalid, token without write
 access (use an Editor token), or no network.
 

@@ -3,6 +3,9 @@
  *
  *   npm run seed              create or update every seeded document, delete retired starter documents
  *   npm run seed -- --dry-run print what would be written and deleted, without touching Sanity
+ *   npm run seed -- --clean   also delete every other document of the site's content types,
+ *                             e.g. leftovers from an earlier portfolio, plus stale drafts of seeded
+ *                             documents. Combine with --dry-run to list them first.
  *
  * Idempotent: every document has a fixed _id and is written with createOrReplace, so running it
  * again updates the same documents and never creates duplicates. It DOES overwrite Studio edits
@@ -35,8 +38,9 @@ async function main() {
   const { projectId, dataset, apiVersion, sanityConfigProblem } = await import("../src/sanity/env");
   const token = process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_API_READ_TOKEN;
   const dryRun = process.argv.includes("--dry-run");
+  const clean = process.argv.includes("--clean");
 
-  if (!dryRun && (sanityConfigProblem || !token)) {
+  if ((!dryRun || clean) && (sanityConfigProblem || !token)) {
     console.error(
       `Cannot seed: ${sanityConfigProblem ?? "no SANITY_API_WRITE_TOKEN (or Editor SANITY_API_READ_TOKEN) in .env.local"}.\n` +
         "See README, 'Set up Sanity'.",
@@ -85,16 +89,39 @@ async function main() {
     .map(([t, n]) => `  ${t.padEnd(12)} ${n}`)
     .join("\n");
 
+  const client = !sanityConfigProblem && token ? createClient({ projectId, dataset, token, apiVersion, useCdn: false }) : null;
+
+  // With --clean: every other document of these types (and drafts), not just the known retired IDs.
+  let extra: { _id: string; _type: string; label?: string }[] = [];
+  if (clean && client) {
+    const types = [...new Set(docs.map((d) => d._type))];
+    const keep = [...ids];
+    const keepDrafts = keep.map((id) => `drafts.${id}`);
+    try {
+      extra = await client.fetch(
+        `*[_type in $types && !(_id in $keep) && !(_id in $keepDrafts) && !(_id in $toDelete)]{_id, _type, "label": coalesce(name, title, role, label, heading, _id)}`,
+        { types, keep, keepDrafts, toDelete },
+      );
+      // Stale drafts of seeded documents would hide the new published version in Studio.
+      const drafts: { _id: string; _type: string }[] = await client.fetch(`*[_id in $keepDrafts]{_id, _type}`, { keepDrafts });
+      extra = [...extra, ...drafts.map((d) => ({ ...d, label: "stale draft" }))];
+    } catch (err) {
+      console.error(`Cannot read the dataset: ${explain(err, dataset)}`);
+      process.exit(1);
+    }
+  }
+  const extraSummary = extra.map((d) => `  ${d._type.padEnd(12)} ${d._id}  (${d.label ?? ""})`).join("\n");
+
   if (dryRun) {
     if (process.argv.includes("--verbose")) {
       console.log(JSON.stringify(docs.map((d) => ({ ...d, body: d.body ? `[${d.body.length} blocks]` : undefined })), null, 2));
     }
     console.log(`Would create or replace ${docs.length} documents:\n${summary}`);
     console.log(`Would delete (if present) ${toDelete.length} retired starter documents: ${toDelete.join(", ")}`);
+    if (clean) console.log(`--clean would also delete ${extra.length} other documents:\n${extraSummary || "  (none)"}`);
     return;
   }
-
-  const client = createClient({ projectId, dataset, token, apiVersion, useCdn: false });
+  if (!client) return; // unreachable: checked above
 
   // Fail early with a clear reason instead of a long stack trace.
   try {
@@ -108,6 +135,7 @@ async function main() {
   for (const doc of docs) tx.createOrReplace(doc);
   // Retired starter documents, and any unpublished drafts of them.
   for (const id of toDelete) tx.delete(id).delete(`drafts.${id}`);
+  for (const d of extra) tx.delete(d._id);
   try {
     await tx.commit({ visibility: "async" });
   } catch (err) {
@@ -117,6 +145,7 @@ async function main() {
 
   console.log(`Created or replaced ${docs.length} documents in ${projectId}/${dataset}:\n${summary}`);
   console.log(`Deleted retired starter documents (where present): ${toDelete.length}`);
+  if (clean) console.log(`Deleted other documents (--clean): ${extra.length}`);
   console.log("Next: open /studio, upload your photo and project screenshots.");
   console.log("Stats are seeded as not verified and stay hidden until you tick Verified on each one.");
 }
