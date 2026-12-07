@@ -3,7 +3,6 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
 import { visionTool } from "@sanity/vision";
-import { cloudinarySchemaPlugin } from "sanity-plugin-cloudinary";
 import { apiVersion, dataset, projectId } from "./src/sanity/env";
 import { schemaTypes, SINGLETONS } from "./src/sanity/schemas";
 
@@ -20,9 +19,6 @@ export default defineConfig({
   projectId: projectId || "missing-project-id",
   dataset,
   plugins: [
-    // Adds the cloudinary.asset type and the Media Library picker. The cloud name and API key
-    // are entered once in Studio (the plugin stores them privately in the dataset).
-    cloudinarySchemaPlugin(),
     structureTool({
       structure: (S) => {
         // Each content type is its own list, sorted the same way the site shows it.

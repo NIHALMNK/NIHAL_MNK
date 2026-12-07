@@ -1,7 +1,7 @@
 import { groq } from "next-sanity";
 
-// Cloudinary media (see src/lib/cloudinary.ts, toMedia): the stored asset fields the site uses.
-const media = `{alt, asset{secure_url, resource_type, width, height, derived[]{secure_url}}}`;
+// Cloudinary media (see src/lib/cloudinary.ts, toMedia): a pasted Cloudinary link plus alt text.
+const media = `{url, alt}`;
 
 export const settingsQuery = groq`*[_type == "siteSettings"][0]{
   logoText, name, jobTitle, location, availability, heroLines, heroText, heroStack, marquee,

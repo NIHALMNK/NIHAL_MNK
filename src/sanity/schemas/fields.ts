@@ -1,4 +1,5 @@
 import { defineField } from "sanity";
+import { mediaKind } from "../../lib/cloudinary";
 
 export const orderField = defineField({
   name: "order",
@@ -17,8 +18,8 @@ export const mediaField = (name: string, title: string, description?: string, im
     description,
     validation: imageOnly
       ? (r) =>
-          r.custom((v: { asset?: { resource_type?: string } } | undefined) =>
-            !v?.asset || v.asset.resource_type === "image" ? true : "Choose an image here, not a video.",
+          r.custom((v: { url?: string } | undefined) =>
+            !v?.url || mediaKind(v.url) !== "video" ? true : "Use an image link here, not a video.",
           )
       : undefined,
   });

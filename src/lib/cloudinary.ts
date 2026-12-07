@@ -1,39 +1,32 @@
 /**
- * Cloudinary delivery helpers. Every image and video on the site is stored in Cloudinary and
- * picked in Studio through the Cloudinary Media Library (sanity-plugin-cloudinary), which saves
- * the asset's URL on the document. These helpers add delivery transformations to that URL, so
- * Cloudinary does the resizing, format choice and compression.
+ * Cloudinary delivery helpers. Every image and video on the site is stored in Cloudinary; in
+ * Studio you paste the asset's link (https://res.cloudinary.com/<cloud>/image|video/upload/...).
+ * These helpers add delivery transformations to that link, so Cloudinary does the resizing,
+ * format choice and compression.
  */
 
 export type MediaValue = {
   url: string;
   type: "image" | "video";
-  width?: number | null;
-  height?: number | null;
   alt?: string | null;
 };
 
-type RawAsset = {
-  secure_url?: unknown;
-  resource_type?: unknown;
-  width?: unknown;
-  height?: unknown;
-  derived?: { secure_url?: unknown }[] | null;
-};
+const CLD = /^https?:\/\/res\.cloudinary\.com\/[^/]+\/(image|video)\/upload\/\S+$/;
 
-/** Turns a stored `media` value ({asset, alt}) into what components need, or null if unusable. */
+/** "image" or "video" for a Cloudinary delivery link, or null if it is not one. */
+export function mediaKind(url: string): "image" | "video" | null {
+  const m = CLD.exec(url.trim());
+  return m ? (m[1] as "image" | "video") : null;
+}
+
+/** Turns a stored `media` value ({url, alt}) into what components need, or null if unusable. */
 export function toMedia(raw: unknown): MediaValue | null {
-  const v = raw as { asset?: RawAsset | null; alt?: unknown } | null | undefined;
-  const a = v?.asset;
-  if (!a) return null;
-  // A transformation chosen in the Media Library is stored as a derived URL; prefer it.
-  const derived = a.derived?.find((d) => typeof d?.secure_url === "string")?.secure_url;
-  const url = typeof derived === "string" ? derived : a.secure_url;
-  if (typeof url !== "string" || !/^https:\/\/res\.cloudinary\.com\//.test(url)) return null;
-  const type = a.resource_type === "video" ? "video" : a.resource_type === "image" ? "image" : null;
+  const v = raw as { url?: unknown; alt?: unknown } | null | undefined;
+  if (typeof v?.url !== "string") return null;
+  const type = mediaKind(v.url);
   if (!type) return null;
-  const num = (n: unknown) => (typeof n === "number" && n > 0 ? n : null);
-  return { url, type, width: num(a.width), height: num(a.height), alt: typeof v?.alt === "string" ? v.alt : null };
+  const url = v.url.trim().replace(/^http:/, "https:");
+  return { url, type, alt: typeof v.alt === "string" ? v.alt : null };
 }
 
 /** Inserts a transformation into a Cloudinary delivery URL, after any the asset already has. */

@@ -23,7 +23,6 @@
     "react-dom": "19.3.1",
     "resend": "^6.20.0",
     "sanity": "^6.10.1",
-    "sanity-plugin-cloudinary": "^3.0.0",
     "server-only": "^0.0.1",
     "styled-components": "^6.5.3",
     "three": "^0.187.0",

@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
 import { byOrder, mediaField, orderField } from "./fields";
+import { mediaKind } from "../../lib/cloudinary";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -41,12 +42,15 @@ export const project = defineType({
   ],
   orderings: byOrder,
   preview: {
-    select: { title: "name", kind: "kind", type: "media.asset.resource_type", featured: "featured", order: "order", live: "liveUrl" },
-    prepare: ({ title, kind, type, featured, order, live }) => ({
+    select: { title: "name", kind: "kind", mediaUrl: "media.url", featured: "featured", order: "order", live: "liveUrl" },
+    prepare: ({ title, kind, mediaUrl, featured, order, live }) => {
+      const type = typeof mediaUrl === "string" ? mediaKind(mediaUrl) : null;
+      return {
       title,
       subtitle: [order != null ? `#${order}` : null, kind, featured ? "on home" : "projects page only", type ? `has ${type}` : null, live ? null : "no live URL"]
         .filter(Boolean)
         .join(" · "),
-    }),
+      };
+    },
   },
 });
