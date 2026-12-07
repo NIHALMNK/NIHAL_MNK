@@ -10,7 +10,7 @@ import {
   seedSkills,
   seedStats,
 } from "@/content/seed";
-import { client } from "./client";
+import { client, publicClient } from "./client";
 import { dataset, projectId, sanityConfigProblem } from "./env";
 import {
   homeQuery,
@@ -69,14 +69,27 @@ async function load<T>(
   fallback: () => T,
 ): Promise<T> {
   if (!client) return fallback();
+  const options = { next: { revalidate: REVALIDATE_SECONDS, tags: ["sanity", ...tags] } };
   try {
-    const data = await client.fetch<T>(query, params, {
-      next: { revalidate: REVALIDATE_SECONDS, tags: ["sanity", ...tags] },
-    });
+    const data = await client.fetch<T>(query, params, options);
     lastGood.set(key, data);
     return data;
   } catch (error) {
     const { key: problem, message } = describe(error);
+    // A rejected token: the dataset may be public, so try once without it.
+    if (problem === "auth" && publicClient) {
+      try {
+        const data = await publicClient.fetch<T>(query, params, options);
+        if (!warned.has("auth-public")) {
+          warned.add("auth-public");
+          console.warn(`[sanity] SANITY_API_READ_TOKEN was rejected for project ${projectId}; reading the public dataset without it. Remove or replace the token.`);
+        }
+        lastGood.set(key, data);
+        return data;
+      } catch {
+        // fall through to the cached or bundled content
+      }
+    }
     warnOnce(problem, message);
     if (lastGood.has(key)) return lastGood.get(key) as T;
     return fallback();

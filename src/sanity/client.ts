@@ -16,3 +16,12 @@ export const client = isSanityConfigured
       timeout: 8000,
     })
   : null;
+
+/**
+ * Token-free client for a public dataset. Used when the read token is rejected (for example a
+ * token from another Sanity project), so a bad token never hides published content.
+ */
+export const publicClient =
+  isSanityConfigured && token
+    ? createClient({ projectId, dataset, apiVersion, useCdn: true, perspective: "published", timeout: 8000 })
+    : null;
