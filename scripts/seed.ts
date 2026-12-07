@@ -1,9 +1,12 @@
 /**
- * Fills a Sanity dataset with the content from the reference prototype (src/content/seed.ts).
+ * Writes the content in src/content/seed.ts to Sanity.
  *
- *   npm run seed            create documents that don't exist yet (safe to re-run; never touches your edits)
- *   npm run seed -- --force overwrite the seeded documents with the original content
- *   npm run seed -- --dry-run print what would be written, without touching Sanity
+ *   npm run seed              create or update every seeded document, delete retired starter documents
+ *   npm run seed -- --dry-run print what would be written and deleted, without touching Sanity
+ *
+ * Idempotent: every document has a fixed _id and is written with createOrReplace, so running it
+ * again updates the same documents and never creates duplicates. It DOES overwrite Studio edits
+ * to those seeded documents (not documents you created yourself in Studio).
  *
  * Needs NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET and a token with write access
  * (SANITY_API_WRITE_TOKEN, or SANITY_API_READ_TOKEN if that one is an Editor token) in .env.local.
@@ -25,12 +28,12 @@ async function main() {
     seedSettings,
     seedSkills,
     seedStats,
+    retiredIds,
   } = await import("../src/content/seed");
 
   // Imported after dotenv has loaded .env.local, so it sees the same values as the site.
   const { projectId, dataset, apiVersion, sanityConfigProblem } = await import("../src/sanity/env");
   const token = process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_API_READ_TOKEN;
-  const force = process.argv.includes("--force");
   const dryRun = process.argv.includes("--dry-run");
 
   if (!dryRun && (sanityConfigProblem || !token)) {
@@ -46,7 +49,8 @@ async function main() {
   const slug = (current: string) => ({ _type: "slug", current });
   const key = (prefix: string, i: number) => `${prefix}${i}`;
 
-  const docs: SanityDocumentStub[] = [
+  type Doc = SanityDocumentStub & { _id: string };
+  const docs: Doc[] = [
     {
       _id: "siteSettings",
       _type: "siteSettings",
@@ -63,12 +67,30 @@ async function main() {
     ...seedSkills.map((s, i) => ({ ...s, _type: "skillGroup", order: order(i) })),
     ...seedAchievements.map((a, i) => ({ ...a, _type: "achievement", order: order(i) })),
     ...seedEducation.map((e, i) => ({ ...e, _type: "education", order: order(i) })),
-    ...seedPosts.map(({ slug: s, ...p }) => ({ ...p, _type: "post", slug: slug(s) })),
-  ].map((d) => JSON.parse(JSON.stringify(d))); // drop undefined/null-only keys cleanly
+    ...seedPosts.map(({ slug: s, ...p }, i) => ({ ...p, _type: "post", slug: slug(s), order: order(i) })),
+  ]
+    .map((d) => JSON.parse(JSON.stringify(d)) as Doc) // drops undefined keys
+    .map((d) => {
+      // Sanity stores "no value" as an absent field, not null.
+      for (const [k, v] of Object.entries(d)) if (v === null) delete (d as Record<string, unknown>)[k];
+      return d;
+    });
+
+  const ids = new Set(docs.map((d) => d._id));
+  if (ids.size !== docs.length) throw new Error("Duplicate _id in src/content/seed.ts");
+  const toDelete = retiredIds.filter((id) => !ids.has(id));
+
+  const counts = docs.reduce<Record<string, number>>((acc, d) => ((acc[d._type] = (acc[d._type] ?? 0) + 1), acc), {});
+  const summary = Object.entries(counts)
+    .map(([t, n]) => `  ${t.padEnd(12)} ${n}`)
+    .join("\n");
 
   if (dryRun) {
-    console.log(JSON.stringify(docs.map((d) => ({ ...d, body: d.body ? `[${d.body.length} blocks]` : undefined })), null, 2));
-    console.log(`Dry run: ${docs.length} documents.`);
+    if (process.argv.includes("--verbose")) {
+      console.log(JSON.stringify(docs.map((d) => ({ ...d, body: d.body ? `[${d.body.length} blocks]` : undefined })), null, 2));
+    }
+    console.log(`Would create or replace ${docs.length} documents:\n${summary}`);
+    console.log(`Would delete (if present) ${toDelete.length} retired starter documents: ${toDelete.join(", ")}`);
     return;
   }
 
@@ -83,11 +105,9 @@ async function main() {
   }
 
   const tx = client.transaction();
-  for (const doc of docs) {
-    for (const [k, v] of Object.entries(doc)) if (v === null) delete (doc as Record<string, unknown>)[k];
-    if (force) tx.createOrReplace(doc as SanityDocumentStub & { _id: string });
-    else tx.createIfNotExists(doc as SanityDocumentStub & { _id: string });
-  }
+  for (const doc of docs) tx.createOrReplace(doc);
+  // Retired starter documents, and any unpublished drafts of them.
+  for (const id of toDelete) tx.delete(id).delete(`drafts.${id}`);
   try {
     await tx.commit({ visibility: "async" });
   } catch (err) {
@@ -95,8 +115,9 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`${force ? "Wrote" : "Ensured"} ${docs.length} documents in ${projectId}/${dataset}.`);
-  console.log("Next: open /studio, upload your photo and project screenshots, and confirm the WhatsApp number.");
+  console.log(`Created or replaced ${docs.length} documents in ${projectId}/${dataset}:\n${summary}`);
+  console.log(`Deleted retired starter documents (where present): ${toDelete.length}`);
+  console.log("Next: open /studio, upload your photo and project screenshots.");
   console.log("Stats are seeded as not verified and stay hidden until you tick Verified on each one.");
 }
 

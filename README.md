@@ -71,15 +71,23 @@ starting content (`src/content/seed.ts`). The Studio at http://localhost:3000/st
 ## 3. Fill Sanity with the starting content
 
 ```bash
+npm run seed -- --dry-run
 npm run seed
 ```
 
-Creates Site settings, 5 services, 4 projects, 3 jobs, 3 stats, 5 skill groups, 3 achievements,
-2 education entries and 2 blog posts, all taken from the reference file. It only creates documents
-that don't exist yet, so running it again never overwrites your edits.
+The dry run prints how many documents of each type it would write and which retired starter
+documents it would delete. The real run writes 31 documents: Site settings, 5 services, 4 projects,
+3 jobs, 4 stats (all unverified), 6 skill groups, 4 certifications, 2 education entries and 2 blog
+posts, from `src/content/seed.ts` (your CV plus the reference file).
 
-- `npm run seed -- --dry-run` prints what it would write.
-- `npm run seed -- --force` resets the seeded documents to the original content (overwrites edits).
+Every document has a fixed ID and is written with createOrReplace, so re-running never creates
+duplicates. **It does overwrite your Studio edits to those seeded documents**, so after the first
+run, edit in Studio and only re-seed when you have changed `src/content/seed.ts` on purpose.
+Documents you create yourself in Studio are never touched. Starter documents from earlier seeds that
+are no longer used (listed in `retiredIds` in `src/content/seed.ts`) are deleted.
+
+If it fails, the one-line message says why: dataset missing, token invalid, token without write
+access (use an Editor token), or no network.
 
 ## 4. Set up the contact form (Resend)
 
@@ -174,7 +182,7 @@ e.g. `971501234567`. Every WhatsApp button, the number shown under Contact, and 
 for Google update together. Clear the field to hide all WhatsApp buttons.
 
 ### Show an experience stat
-Stats (200+, 5+, 40%+) are hidden until verified. **Experience stats** → open one → tick
+Stats (3 live apps, 200+ leads, 100+ inquiries, 99%+ uptime) are hidden until verified. **Experience stats** → open one → tick
 **Verified** → Publish. If none are verified, the stats row is not shown at all.
 
 ### Other common edits
@@ -227,15 +235,13 @@ sets it before first paint, so there is no flash.
 
 Everything marked `TODO(nihal)` in `src/content/seed.ts`:
 
-- [ ] **WhatsApp number**: seeded as `971567869483` from your brief. Confirm it, or fix it in
-      Site settings.
 - [ ] **Photo**: upload in Site settings > About > Photo. (`public/NIHAL_MNK.png` from the previous
       site is still in the repo if you want to use that one.)
-- [ ] **Project screenshots** for Hydrops, Kizuna Fitness, TACTICS Store and Chattify.
-- [ ] **More projects**, if any (the reference has four).
+- [ ] **Project screenshots** for Hydrops, KizunaFit, TACTICS and Chattify.
+- [ ] **Hydrops live URL**, once the site is public (Projects > Hydrops > Live URL).
+- [ ] **More projects**, if any.
 - [ ] **Stats**: tick Verified only for the numbers you can back up.
 - [ ] **Sanity project ID**, Viewer token, and the **webhook** (steps 2 and 6).
 - [ ] **Resend API key**, `CONTACT_EMAIL`, and later a verified sending domain (step 4).
 - [ ] **Domain** and `NEXT_PUBLIC_SITE_URL` (step 5).
-- [ ] Optional: certificate links for the achievements, more social links (LinkedIn), a custom
-      share image.
+- [ ] Optional: certificate links for the certifications, a custom share image.
