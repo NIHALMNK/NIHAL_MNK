@@ -109,24 +109,50 @@ export async function getHome(): Promise<HomeData> {
     ["service", "project", "experience", "stat", "skillGroup", "achievement", "education", "post"],
     seedHome,
   );
-  return cleanHome(data);
+  const home = cleanHome(data);
+  const seed = seedHome();
+  // A list section with nothing usable in Sanity (empty, or only documents missing required
+  // fields) shows the bundled CV content instead of an empty section. Stats stay as they are:
+  // none verified means none shown.
+  return {
+    ...home,
+    services: orSeed(home.services, seed.services),
+    projects: orSeed(home.projects, seed.projects),
+    experience: orSeed(home.experience, seed.experience),
+    skills: orSeed(home.skills, seed.skills),
+    achievements: orSeed(home.achievements, seed.achievements),
+    education: orSeed(home.education, seed.education),
+    posts: orSeed(home.posts, seed.posts),
+  };
 }
 
-export async function getProjects(): Promise<Project[]> {
-  return cleanProjects(await load<Project[]>("projects", projectsQuery, {}, ["project"], () => seedProjects));
+function orSeed<T>(list: T[], seed: T[]): T[] {
+  return list.length ? list : seed;
+}
+
+/** True when Sanity has no usable projects, so pages use the bundled ones. */
+const noSanityProjects = async () => (await getProjects(false)).length === 0;
+const noSanityPosts = async () => (await getPosts(false)).length === 0;
+
+export async function getProjects(withFallback = true): Promise<Project[]> {
+  const list = cleanProjects(await load<Project[]>("projects", projectsQuery, {}, ["project"], () => seedProjects));
+  return withFallback ? orSeed(list, seedProjects) : list;
 }
 
 export async function getProject(slug: string): Promise<Project | null> {
   const p = await load<Project | null>(`project:${slug}`, projectBySlugQuery, { slug }, ["project"], () =>
     seedProjects.find((x) => x.slug === slug) ?? null,
   );
-  return cleanProjects(p ? [p] : [])[0] ?? null;
+  const found = cleanProjects(p ? [p] : [])[0];
+  if (found) return found;
+  return (await noSanityProjects()) ? (seedProjects.find((x) => x.slug === slug) ?? null) : null;
 }
 
-export async function getPosts(): Promise<Post[]> {
-  return cleanPosts(
-    await load<Post[]>("posts", postsQuery, {}, ["post"], () => seedPostsWithFlags.map(({ body: _body, ...p }) => p)),
-  );
+const seedPostList = () => seedPostsWithFlags.map(({ body: _body, ...p }) => p);
+
+export async function getPosts(withFallback = true): Promise<Post[]> {
+  const list = cleanPosts(await load<Post[]>("posts", postsQuery, {}, ["post"], seedPostList));
+  return withFallback ? orSeed(list, seedPostList()) : list;
 }
 
 export async function getPost(slug: string): Promise<Post | null> {
@@ -134,7 +160,10 @@ export async function getPost(slug: string): Promise<Post | null> {
     seedPostsWithFlags.find((x) => x.slug === slug) ?? null,
   );
   const [clean] = cleanPosts(p ? [p] : []);
-  return clean ? { ...clean, body: Array.isArray(p?.body) ? p.body : null } : null;
+  if (clean) return { ...clean, body: Array.isArray(p?.body) ? p.body : null };
+  if (!(await noSanityPosts())) return null;
+  const seed = seedPostsWithFlags.find((x) => x.slug === slug);
+  return seed ?? null;
 }
 
 type Slugs = {
@@ -148,5 +177,10 @@ export async function getSlugs(): Promise<Slugs> {
     posts: seedPostsWithFlags.map((p) => ({ slug: p.slug, date: p.date })),
   }));
   const ok = (x: { slug?: unknown }) => typeof x?.slug === "string" && x.slug.length > 0;
-  return { projects: (data?.projects ?? []).filter(ok), posts: (data?.posts ?? []).filter(ok) };
+  const projects = (data?.projects ?? []).filter(ok);
+  const posts = (data?.posts ?? []).filter(ok);
+  return {
+    projects: (await noSanityProjects()) ? seedProjects.map((p) => ({ slug: p.slug })) : projects,
+    posts: (await noSanityPosts()) ? seedPostsWithFlags.map((p) => ({ slug: p.slug, date: p.date })) : posts,
+  };
 }

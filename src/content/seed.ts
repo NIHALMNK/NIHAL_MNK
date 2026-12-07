@@ -48,7 +48,7 @@ export const seedSettings: SiteSettings = {
   contactEmail: "mohammednihal.dev@gmail.com",
   contactLead: "Tell me about your business and what you need. I reply on WhatsApp.",
   socials: [
-    { label: "LinkedIn", url: "https://www.linkedin.com/in/mern-mohammed-nihal-k" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/mohammednihalk6061" },
     { label: "GitHub", url: "https://github.com/NIHALMNK" },
   ],
   aboutText:
