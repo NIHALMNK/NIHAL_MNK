@@ -1,0 +1,69 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ProjectTile } from "@/components/project-tile";
+import { Footer } from "@/components/site/footer";
+import { urlFor, hasImage } from "@/sanity/image";
+import { getProject, getSettings, getSlugs } from "@/sanity/fetch";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateStaticParams() {
+  const { projects } = await getSlugs();
+  return projects.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const p = await getProject(slug);
+  if (!p) return {};
+  return {
+    title: `${p.name}: ${p.kind}`,
+    description: p.description,
+    alternates: { canonical: `/projects/${p.slug}` },
+    openGraph: hasImage(p.screenshot)
+      ? { images: [{ url: urlFor(p.screenshot).width(1200).height(630).fit("crop").url(), width: 1200, height: 630 }] }
+      : undefined,
+  };
+}
+
+export default async function ProjectPage({ params }: Props) {
+  const { slug } = await params;
+  const [settings, p] = await Promise.all([getSettings(), getProject(slug)]);
+  if (!p) notFound();
+  return (
+    <div className="wrap pt-8 pb-10">
+      <Link className="visit mono" href="/projects">
+        &larr; All projects
+      </Link>
+      <article className="mt-8 grid gap-10 md:grid-cols-[1.15fr_1fr] md:items-center">
+        <ProjectTile project={p} sizes="(min-width: 768px) 700px, 100vw" />
+        <div className="flex flex-col gap-4">
+          <p className="mono text-accent">{p.kind}</p>
+          <h1 className="h2">{p.name}</h1>
+          <p className="max-w-[520px] text-muted">{p.description}</p>
+          {p.tech.length > 0 && (
+            <ul className="tags mono" aria-label="Built with">
+              {p.tech.map((t) => (
+                <li key={t}>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="cta-row mt-2">
+            {p.liveUrl && (
+              <a className="btn btn-solid" href={p.liveUrl} target="_blank" rel="noopener">
+                Visit site &nearr;
+              </a>
+            )}
+            <Link className="btn btn-line" href="/#contact">
+              Start a project
+            </Link>
+          </div>
+        </div>
+      </article>
+      <Footer settings={settings} />
+    </div>
+  );
+}

@@ -473,6 +473,9 @@
     text-underline-offset: 4px;
   }
   .tags {
+    padding: 0;
+    margin: 0;
+    list-style: none;
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -792,13 +795,16 @@
   .post .d {
     color: var(--muted);
   }
-  .post h3 {
+  .post .post-title {
     font-family: var(--font-display);
     font-weight: 800;
     font-size: clamp(1.3rem, 2.6vw, 2rem);
     letter-spacing: -0.02em;
     line-height: 1.12;
     text-wrap: balance;
+  }
+  .post .post-title a:hover {
+    color: var(--accent);
   }
   .post p {
     color: var(--muted);
