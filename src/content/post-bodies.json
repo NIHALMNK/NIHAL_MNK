@@ -1,0 +1,456 @@
+{
+ "building-production-grade-data-access-boundaries-nextjs": [
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "72ffb5612ec5",
+     "text": "Architecting modern frontend applications requires a disciplined separation between how data is presented and how data is fetched or stored. Without explicit architectural boundaries, UI components quickly become brittle, directly depending on third-party API response shapes.",
+     "marks": []
+    }
+   ],
+   "_key": "67f3adcc9258",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "h2",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "44f9713c0221",
+     "text": "The core problem",
+     "marks": []
+    }
+   ],
+   "_key": "71aab390c644",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "d043aeb6b171",
+     "text": "Directly coupling UI components to raw API schemas or Headless CMS responses introduces severe technical debt. When external endpoints mutate or CMS schemas evolve, presentation components shatter across the entire codebase.",
+     "marks": []
+    }
+   ],
+   "_key": "8c40744c4a3e",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "h3",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "54a11d19e2f3",
+     "text": "Schema instability and refactoring risk",
+     "marks": []
+    }
+   ],
+   "_key": "4539b5ad128d",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "a10d79dfc330",
+     "text": "Hardcoded API properties leak backend implementation details into React components.",
+     "marks": []
+    }
+   ],
+   "_key": "131aae5e1079",
+   "markDefs": [],
+   "listItem": "bullet",
+   "level": 1
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "98acde8042f9",
+     "text": "Renaming a single GraphQL field requires sweeping changes across dozens of JSX files.",
+     "marks": []
+    }
+   ],
+   "_key": "e69035dda1d8",
+   "markDefs": [],
+   "listItem": "bullet",
+   "level": 1
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "dfb16ede028b",
+     "text": "Testing presentation components becomes difficult when mock structures must mirror volatile API payloads.",
+     "marks": []
+    }
+   ],
+   "_key": "9e9c65c41213",
+   "markDefs": [],
+   "listItem": "bullet",
+   "level": 1
+  },
+  {
+   "_type": "block",
+   "style": "h2",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "a15baa8b14f3",
+     "text": "The solution: application-level data contracts",
+     "marks": []
+    }
+   ],
+   "_key": "3d8cbb132d0f",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "e2216e3815d5",
+     "text": "By defining clean TypeScript domain interfaces (",
+     "marks": []
+    },
+    {
+     "_type": "span",
+     "_key": "8d773e3b3d4d",
+     "text": "Project",
+     "marks": [
+      "code"
+     ]
+    },
+    {
+     "_type": "span",
+     "_key": "1cb709517e65",
+     "text": ", ",
+     "marks": []
+    },
+    {
+     "_type": "span",
+     "_key": "6157f623ec45",
+     "text": "BlogPost",
+     "marks": [
+      "code"
+     ]
+    },
+    {
+     "_type": "span",
+     "_key": "9b905020a185",
+     "text": ", ",
+     "marks": []
+    },
+    {
+     "_type": "span",
+     "_key": "a4ce5e2dcb01",
+     "text": "User",
+     "marks": [
+      "code"
+     ]
+    },
+    {
+     "_type": "span",
+     "_key": "f763ffab8b80",
+     "text": "), the UI component layer only interacts with normalized domain shapes.",
+     "marks": []
+    }
+   ],
+   "_key": "931297ca0ab5",
+   "markDefs": []
+  },
+  {
+   "_key": "578d7d2369be",
+   "_type": "code",
+   "language": "typescript",
+   "code": "// src/types/project.ts\nexport interface Project {\n  id: string;\n  title: string;\n  slug: string;\n  coverImage: MediaItem;\n  publishedAt: string;\n}"
+  },
+  {
+   "_type": "block",
+   "style": "h2",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "386e61cd08c2",
+     "text": "Data access layer pattern",
+     "marks": []
+    }
+   ],
+   "_key": "3bc35367d2f2",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "1ba55ac8aa11",
+     "text": "The Data Access Layer acts as an intermediary mapping raw data sources into domain types.",
+     "marks": []
+    }
+   ],
+   "_key": "f916c37ab84f",
+   "markDefs": []
+  },
+  {
+   "_key": "ca9f870d68e3",
+   "_type": "code",
+   "language": "typescript",
+   "code": "export async function getFeaturedProjects(): Promise<Project[]> {\n  const data = await fetchProjectsFromSource();\n  return data.map(mapToProjectDomain);\n}"
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "7202ad719523",
+     "text": "This pattern enables seamless content migration from local datasets to Headless CMS instances like Sanity without touching a single line of UI code.",
+     "marks": []
+    }
+   ],
+   "_key": "a2033d53baa8",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "h3",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "d4cd59028d02",
+     "text": "In-memory caching and performance",
+     "marks": []
+    }
+   ],
+   "_key": "4b03ac794bbb",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "c1593548aab5",
+     "text": "Implementing custom server-side caching decorators ensures data access boundaries remain fast under heavy traffic loads while preventing unnecessary upstream network calls.",
+     "marks": []
+    }
+   ],
+   "_key": "3526d6b402a4",
+   "markDefs": []
+  }
+ ],
+ "zero-fouc-theme-architecture-css-variables-next-themes": [
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "3e8e7b574a48",
+     "text": "Hydration mismatch and Flash of Unstyled Content (FOUC) are frequent challenges when implementing dark mode in server-rendered applications. When server HTML and client theme state disagree, users experience unpleasant flashes.",
+     "marks": []
+    }
+   ],
+   "_key": "933786cfa2c9",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "h2",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "7064f27a4702",
+     "text": "Understanding hydration mismatches",
+     "marks": []
+    }
+   ],
+   "_key": "e412e281c15e",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "4ad22e5a5457",
+     "text": "When the server renders HTML assuming a default theme (e.g. light mode), but the client user preference stored in localStorage or system settings is dark mode, the client runtime re-renders the DOM with mismatched classes.",
+     "marks": []
+    }
+   ],
+   "_key": "1fd438fa79a5",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "h3",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "55e8564b1af1",
+     "text": "Eliminating the flash of unstyled content",
+     "marks": []
+    }
+   ],
+   "_key": "f09abc20b744",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "24dbefb34d16",
+     "text": "Server-side theme injection scripts run before DOM rendering completes.",
+     "marks": []
+    }
+   ],
+   "_key": "f22074006561",
+   "markDefs": [],
+   "listItem": "bullet",
+   "level": 1
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "471e7921fff4",
+     "text": "CSS custom properties provide instantaneous, zero-JS layout theme switches.",
+     "marks": []
+    }
+   ],
+   "_key": "dd4ed8bc53d7",
+   "markDefs": [],
+   "listItem": "bullet",
+   "level": 1
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "8eac0c7d08b1",
+     "text": "Tailwind CSS color mappings utilize CSS variable channels for atomic class consistency.",
+     "marks": []
+    }
+   ],
+   "_key": "0bdef3a83a54",
+   "markDefs": [],
+   "listItem": "bullet",
+   "level": 1
+  },
+  {
+   "_type": "block",
+   "style": "h2",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "c5e847d99563",
+     "text": "Semantic CSS design tokens",
+     "marks": []
+    }
+   ],
+   "_key": "50e0a7f9a77e",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "dc9f7da2de24",
+     "text": "Instead of hardcoding color classes across components, define semantic token aliases in ",
+     "marks": []
+    },
+    {
+     "_type": "span",
+     "_key": "35f54aaa1958",
+     "text": "globals.css",
+     "marks": [
+      "code"
+     ]
+    },
+    {
+     "_type": "span",
+     "_key": "bc5ce7a211d7",
+     "text": ":",
+     "marks": []
+    }
+   ],
+   "_key": "2786890fc9ba",
+   "markDefs": []
+  },
+  {
+   "_key": "94e29abf58d5",
+   "_type": "code",
+   "language": "css",
+   "code": ":root {\n  --background: 38.18 33.33% 93.53%;\n  --foreground: 240 5.9% 10%;\n}\n\n.dark {\n  --background: 240 10% 3.92%;\n  --foreground: 0 0% 95%;\n}"
+  },
+  {
+   "_type": "block",
+   "style": "h2",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "2d73e9271df8",
+     "text": "Integrating next-themes cleanly",
+     "marks": []
+    }
+   ],
+   "_key": "9b8193c835e7",
+   "markDefs": []
+  },
+  {
+   "_type": "block",
+   "style": "normal",
+   "children": [
+    {
+     "_type": "span",
+     "_key": "58fd2dcf7db6",
+     "text": "Wrapping the application shell with ",
+     "marks": []
+    },
+    {
+     "_type": "span",
+     "_key": "49f479e1a0c3",
+     "text": "next-themes",
+     "marks": [
+      "code"
+     ]
+    },
+    {
+     "_type": "span",
+     "_key": "a2f735f6000f",
+     "text": " injects an inline theme detection script before hydration completes, ensuring consistent visual themes across SSR and Client interactions.",
+     "marks": []
+    }
+   ],
+   "_key": "d0db313c0919",
+   "markDefs": []
+  }
+ ]
+}

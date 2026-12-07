@@ -1,14 +1,13 @@
-import createImageUrlBuilder from "@sanity/image-url";
-import { projectId, dataset } from "./config";
+import { createImageUrlBuilder } from "@sanity/image-url";
+import { dataset, projectId } from "./env";
+import type { SanityImageValue } from "./types";
 
-const imageBuilder = createImageUrlBuilder({
-  projectId: projectId || "placeholder",
-  dataset: dataset || "production",
-});
+const builder = createImageUrlBuilder({ projectId: projectId || "unset", dataset });
 
-/**
- * Returns a URL builder for Sanity Image assets.
- */
-export function urlForImage(source: Parameters<typeof imageBuilder.image>[0]) {
-  return imageBuilder.image(source);
+export function urlFor(source: SanityImageValue) {
+  return builder.image(source as Parameters<typeof builder.image>[0]).auto("format");
+}
+
+export function hasImage(img?: SanityImageValue | null): img is SanityImageValue {
+  return Boolean(img?.asset?._ref || img?.asset?._id);
 }

@@ -1,279 +1,45 @@
 import { groq } from "next-sanity";
 
-// ─── Stacks Queries ─────────────────────────────────────────────────────────
+const image = `{..., "dimensions": asset->metadata.dimensions{width, height}, "lqip": asset->metadata.lqip}`;
 
-export const allStackCategoriesQuery = groq`
-  *[_type == "stackCategory"] | order(order asc, name asc) {
-    _id,
-    name,
-    "slug": slug.current,
-    order,
-    description
-  }
-`;
+export const settingsQuery = groq`*[_type == "siteSettings"][0]{
+  logoText, name, location, availability, heroLines, heroText, heroStack, marquee,
+  whatsappNumber, whatsappGreeting, contactEmail, contactLead, socials[]{label, url},
+  aboutText, languages, photo${image}, sections, processSteps[]{_key, title, text},
+  seo{title, description, keywords, ogImage${image}}
+}`;
 
-export const allStacksQuery = groq`
-  *[_type == "stack" && isActive != false] | order(order asc, name asc) {
-    _id,
-    "id": _id,
-    name,
-    "slug": slug.current,
-    "category": category->name,
-    "categorySlug": category->slug.current,
-    iconUrl,
-    icon,
-    tagline,
-    description,
-    proficiencyLevel,
-    yearsOfExperience,
-    documentationUrl,
-    order,
-    isActive
-  }
-`;
+const projectFields = `_id, name, "slug": slug.current, kind, description, "tech": coalesce(tech, []),
+  liveUrl, screenshot${image}, "gradientFrom": coalesce(gradientFrom, "#102A5C"),
+  "gradientTo": coalesce(gradientTo, "#4FB5FF"), "featured": coalesce(featured, false)`;
 
-export const stackBySlugQuery = groq`
-  *[_type == "stack" && slug.current == $slug][0] {
-    _id,
-    "id": _id,
-    name,
-    "slug": slug.current,
-    "category": category->name,
-    "categorySlug": category->slug.current,
-    iconUrl,
-    icon,
-    tagline,
-    description,
-    proficiencyLevel,
-    yearsOfExperience,
-    documentationUrl,
-    order,
-    isActive
-  }
-`;
+const postListFields = `_id, title, "slug": slug.current, date, readTime, summary, "tags": coalesce(tags, []),
+  externalUrl, "hasBody": count(body) > 0`;
 
-// ─── Connect Query ──────────────────────────────────────────────────────────
+const ordered = `| order(coalesce(order, 999) asc, _createdAt asc)`;
 
-export const connectLinksQuery = groq`
-  *[_type == "connectLinks"][0] {
-    github,
-    linkedin,
-    instagram,
-    leetcode,
-    email,
-    resume
-  }
-`;
+export const homeQuery = groq`{
+  "services": *[_type == "service"] ${ordered} {_id, title, description},
+  "projects": *[_type == "project" && featured == true && defined(slug.current)] ${ordered} {${projectFields}},
+  "experience": *[_type == "experience"] ${ordered} {_id, role, company, place, startDate, endDate, description},
+  "stats": *[_type == "stat" && verified == true] ${ordered} {_id, number, label, verified},
+  "skills": *[_type == "skillGroup"] ${ordered} {_id, name, "chips": coalesce(chips, [])},
+  "achievements": *[_type == "achievement"] ${ordered} {_id, title, issuer, date, description, certificateUrl},
+  "education": *[_type == "education"] ${ordered} {_id, title, institution, years},
+  "posts": *[_type == "post" && defined(slug.current)] | order(date desc) [0...4] {${postListFields}}
+}`;
 
-// ─── Home Domain Queries ───────────────────────────────────────────────────
+export const projectsQuery = groq`*[_type == "project" && defined(slug.current)] ${ordered} {${projectFields}}`;
 
-export const siteSettingsQuery = groq`
-  *[_type == "siteSettings"][0] {
-    name,
-    role,
-    headline,
-    bio,
-    profileImage,
-    "avatarAssetUrl": avatarAsset.asset->url,
-    location,
-    availableForHire,
-    defaultSeo
-  }
-`;
+export const projectBySlugQuery = groq`*[_type == "project" && slug.current == $slug][0]{${projectFields}}`;
 
-export const aboutDataQuery = groq`
-  *[_type == "about"][0] {
-    profile,
-    summary,
-    education[] {
-      id,
-      institution,
-      degree,
-      field,
-      period,
-      location,
-      description
-    },
-    experience[] {
-      id,
-      role,
-      company,
-      period,
-      location,
-      description,
-      responsibilities,
-      "technologies": technologies[]->name
-    }
-  }
-`;
+export const postsQuery = groq`*[_type == "post" && defined(slug.current)] | order(date desc) {${postListFields}}`;
 
-export const allAchievementsQuery = groq`
-  *[_type == "achievement"] | order(date desc) {
-    _id,
-    "id": _id,
-    title,
-    issuer,
-    date,
-    shortDescription,
-    description,
-    credentialId,
-    logoUrl,
-    "skills": skills[]->name
-  }
-`;
+export const postBySlugQuery = groq`*[_type == "post" && slug.current == $slug][0]{
+  ${postListFields}, body
+}`;
 
-export const allBooksQuery = groq`
-  *[_type == "book"] | order(rating desc, title asc) {
-    _id,
-    "id": _id,
-    title,
-    author,
-    coverUrl,
-    review,
-    rating,
-    status,
-    goodreadsUrl
-  }
-`;
-
-export const allMoviesQuery = groq`
-  *[_type == "movie"] | order(rating desc, year desc) {
-    _id,
-    "id": _id,
-    title,
-    director,
-    year,
-    posterUrl,
-    review,
-    rating,
-    imdbUrl
-  }
-`;
-
-export const allRecentSnapsQuery = groq`
-  *[_type == "recentSnap"] | order(takenAt desc) {
-    _id,
-    "id": _id,
-    caption,
-    location,
-    takenAt,
-    mediaUrl,
-    alt
-  }
-`;
-
-export const allCurrentResourcesQuery = groq`
-  *[_type == "currentResource"] | order(category asc, title asc) {
-    _id,
-    "id": _id,
-    title,
-    url,
-    domain,
-    category,
-    description
-  }
-`;
-
-// ─── Projects Queries ───────────────────────────────────────────────────────
-
-export const allProjectsQuery = groq`
-  *[_type == "project"] | order(priority asc, publishedAt desc) {
-    _id,
-    "id": _id,
-    title,
-    "slug": slug.current,
-    shortDescription,
-    description,
-    coverImageUrl,
-    videoUrl,
-    features,
-    liveUrl,
-    githubUrl,
-    status,
-    priority,
-    publishedAt,
-    "technologies": technologies[]-> {
-      _id,
-      "id": _id,
-      name,
-      "slug": slug.current,
-      "category": category->name,
-      iconUrl,
-      icon,
-      tagline,
-      description,
-      proficiencyLevel,
-      documentationUrl
-    }
-  }
-`;
-
-export const projectBySlugQuery = groq`
-  *[_type == "project" && slug.current == $slug][0] {
-    _id,
-    "id": _id,
-    title,
-    "slug": slug.current,
-    shortDescription,
-    description,
-    coverImageUrl,
-    videoUrl,
-    features,
-    liveUrl,
-    githubUrl,
-    status,
-    priority,
-    publishedAt,
-    "technologies": technologies[]-> {
-      _id,
-      "id": _id,
-      name,
-      "slug": slug.current,
-      "category": category->name,
-      iconUrl,
-      icon,
-      tagline,
-      description,
-      proficiencyLevel,
-      documentationUrl
-    }
-  }
-`;
-
-// ─── Blogs Queries ──────────────────────────────────────────────────────────
-
-export const allBlogPostsQuery = groq`
-  *[_type == "blogPost"] | order(publishedAt desc) {
-    _id,
-    "id": _id,
-    title,
-    "slug": slug.current,
-    excerpt,
-    introCallout,
-    content,
-    coverImageUrl,
-    publishedAt,
-    readingTime,
-    tags,
-    featured,
-    author
-  }
-`;
-
-export const blogPostBySlugQuery = groq`
-  *[_type == "blogPost" && slug.current == $slug][0] {
-    _id,
-    "id": _id,
-    title,
-    "slug": slug.current,
-    excerpt,
-    introCallout,
-    content,
-    coverImageUrl,
-    publishedAt,
-    readingTime,
-    tags,
-    featured,
-    author
-  }
-`;
+export const slugsQuery = groq`{
+  "projects": *[_type == "project" && defined(slug.current)]{"slug": slug.current, "updatedAt": _updatedAt},
+  "posts": *[_type == "post" && defined(slug.current)]{"slug": slug.current, "updatedAt": _updatedAt, date}
+}`;
