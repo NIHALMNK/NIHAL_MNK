@@ -13,12 +13,17 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import { createOrb, RING_R } from "./orb";
 
 /**
  * Neural-network background: nodes and edges, light pulses travelling along the edges,
  * the camera flies forward as the page scrolls, with a slight pointer parallax.
  * Phones get fewer nodes and a lower pixel ratio. Reduced motion renders one still frame.
  * Rendering pauses while the tab is hidden.
+ *
+ * The hero orb (./orb) lives in the same scene, attached to the camera so it stays put while
+ * the camera flies through the network. It sits right of the headline, drifts and shrinks as
+ * the hero scrolls away, and has faded out by the time the Work section arrives.
  */
 export default function NeuralBackground() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -40,8 +45,10 @@ export default function NeuralBackground() {
     renderer.setClearColor(0x000000, 0);
 
     const scene = new Scene();
-    const cam = new PerspectiveCamera(55, 1, 0.1, 60);
+    const FOV = 55;
+    const cam = new PerspectiveCamera(FOV, 1, 0.1, 60);
     cam.position.set(0, 0, 6);
+    scene.add(cam); // so the orb, a child of the camera, is rendered
 
     const cssColor = (name: string) => getComputedStyle(root).getPropertyValue(name).trim() || "#7FB2FF";
     const uniforms = {
@@ -123,6 +130,35 @@ export default function NeuralBackground() {
 
     let px = 0, py = 0, cx = 0, cy = 0, z = 6;
 
+    const orb = createOrb(uniforms, isMobile());
+    cam.add(orb.group);
+    const ORB_Z = 8; // distance in front of the camera
+    let lastY = window.scrollY;
+
+    // Places the orb from the layout, in pixels, then converts to camera units.
+    const placeOrb = () => {
+      const vw = window.innerWidth, vh = window.innerHeight;
+      const hero = document.getElementById("hero");
+      const work = document.getElementById("work") ?? document.getElementById("services");
+      const heroH = hero ? hero.offsetHeight : vh;
+      const p0 = Math.max(0, Math.min(1, window.scrollY / heroH));
+      const p = p0 * p0 * (3 - 2 * p0);
+      const mobile = isMobile();
+      // Desktop: right of the headline, about 40% of the viewport wide. Phone: lower right, behind the text.
+      const radius = (mobile ? 0.3 * vw : Math.min(0.2 * vw, 0.42 * vh)) * (1 - 0.4 * p);
+      const x = mobile ? vw * (0.7 + 0.1 * p) : vw * (0.76 + 0.08 * p) + cx * 14;
+      const y = mobile ? vh * (0.86 - 0.14 * p) : vh * (0.5 + 0.06 * p) + cy * 10;
+      let fade = 1;
+      if (work) {
+        const top = work.getBoundingClientRect().top;
+        fade = Math.max(0, Math.min(1, (top - vh * 0.2) / (vh * 0.6)));
+      }
+      const opacity = (mobile ? 0.5 : 0.9) * (1 - 0.35 * p) * fade * fade;
+      const unit = (2 * ORB_Z * Math.tan((FOV * Math.PI) / 360)) / vh; // camera units per pixel
+      orb.place((x - vw / 2) * unit, -(y - vh / 2) * unit, -ORB_Z, (radius * unit) / RING_R, opacity, 1 / unit);
+    };
+
+
     const draw = () => {
       const max = Math.max(1, root.scrollHeight - window.innerHeight);
       const p = Math.max(0, Math.min(1, window.scrollY / max));
@@ -131,6 +167,7 @@ export default function NeuralBackground() {
       cam.position.set(Math.sin(p * 7) * 1.2 + cx * 0.8, Math.cos(p * 5) * 0.6 - cy * 0.5, z);
       cam.rotation.y = -cx * 0.06 + Math.sin(p * 7) * 0.04;
       cam.rotation.x = cy * 0.04;
+      placeOrb();
       renderer.render(scene, cam);
     };
 
@@ -166,6 +203,10 @@ export default function NeuralBackground() {
       cx += (px - cx) * 0.05;
       cy += (py - cy) * 0.05;
       uniforms.uTime.value = (now - t0) * 0.001;
+      const y = window.scrollY;
+      const still = isMobile(); // no pointer parallax on phones
+      orb.tick(y - lastY, still ? 0 : cx, still ? 0 : cy);
+      lastY = y;
       draw();
       raf = requestAnimationFrame(frame);
     };
@@ -173,9 +214,17 @@ export default function NeuralBackground() {
       if (!document.hidden && !raf && !reduce) raf = requestAnimationFrame(frame);
     };
 
+    // Reduced motion: nothing animates, but the still frame follows the scroll position so the
+    // orb is not left behind over later sections.
+    let scrollRaf = 0;
+    const onScrollStill = () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; draw(); });
+    };
+
     window.addEventListener("resize", resize);
     if (reduce) {
       draw(); // one still frame
+      window.addEventListener("scroll", onScrollStill, { passive: true });
     } else {
       window.addEventListener("pointermove", onPointer, { passive: true });
       document.addEventListener("visibilitychange", onVisibility);
@@ -185,11 +234,15 @@ export default function NeuralBackground() {
 
     return () => {
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(scrollRaf);
       window.removeEventListener("resize", resize);
+      window.removeEventListener("scroll", onScrollStill);
       window.removeEventListener("pointermove", onPointer);
       document.removeEventListener("visibilitychange", onVisibility);
       themeObserver.disconnect();
       lineGeo.dispose(); nodeGeo.dispose(); lineMat.dispose(); nodeMat.dispose();
+      cam.remove(orb.group);
+      orb.dispose();
       renderer.dispose();
     };
   }, []);
