@@ -8,6 +8,7 @@ import { Process } from "@/components/sections/process";
 import { Services } from "@/components/sections/services";
 import { Skills } from "@/components/sections/skills";
 import { Work } from "@/components/sections/work";
+import { HomeJsonLd } from "@/components/json-ld";
 import { getHome, getSettings } from "@/sanity/fetch";
 
 export default async function HomePage() {
@@ -15,6 +16,7 @@ export default async function HomePage() {
   const s = settings.sections;
   return (
     <>
+      <HomeJsonLd settings={settings} services={home.services} />
       <Hero settings={settings} />
       <Marquee items={settings.marquee} />
       <Services heading={s.services} services={home.services} />
