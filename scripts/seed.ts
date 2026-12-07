@@ -11,8 +11,8 @@
 import { config } from "dotenv";
 import { createClient, type SanityDocumentStub } from "@sanity/client";
 
-config({ path: ".env.local" });
-config();
+config({ path: ".env.local", quiet: true });
+config({ quiet: true });
 
 async function main() {
   const {
@@ -27,19 +27,20 @@ async function main() {
     seedStats,
   } = await import("../src/content/seed");
 
-  const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
-  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+  // Imported after dotenv has loaded .env.local, so it sees the same values as the site.
+  const { projectId, dataset, apiVersion, sanityConfigProblem } = await import("../src/sanity/env");
   const token = process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_API_READ_TOKEN;
   const force = process.argv.includes("--force");
   const dryRun = process.argv.includes("--dry-run");
 
-  if (!dryRun && (!projectId || !token)) {
+  if (!dryRun && (sanityConfigProblem || !token)) {
     console.error(
-      "Missing NEXT_PUBLIC_SANITY_PROJECT_ID or a write token.\n" +
-        "Add them to .env.local (see README, 'Set up Sanity') and run again.",
+      `Cannot seed: ${sanityConfigProblem ?? "no SANITY_API_WRITE_TOKEN (or Editor SANITY_API_READ_TOKEN) in .env.local"}.\n` +
+        "See README, 'Set up Sanity'.",
     );
     process.exit(1);
   }
+  console.log(`Target: project ${projectId || "(unset)"}, dataset "${dataset}"${dryRun ? " (dry run)" : ""}`);
 
   const order = (i: number) => (i + 1) * 10;
   const slug = (current: string) => ({ _type: "slug", current });
@@ -71,18 +72,44 @@ async function main() {
     return;
   }
 
-  const client = createClient({ projectId, dataset, token, apiVersion: "2025-10-01", useCdn: false });
+  const client = createClient({ projectId, dataset, token, apiVersion, useCdn: false });
+
+  // Fail early with a clear reason instead of a long stack trace.
+  try {
+    await client.fetch("count(*[_type == $t])", { t: "siteSettings" });
+  } catch (err) {
+    console.error(`Cannot seed: ${explain(err, dataset)}`);
+    process.exit(1);
+  }
+
   const tx = client.transaction();
   for (const doc of docs) {
     for (const [k, v] of Object.entries(doc)) if (v === null) delete (doc as Record<string, unknown>)[k];
     if (force) tx.createOrReplace(doc as SanityDocumentStub & { _id: string });
     else tx.createIfNotExists(doc as SanityDocumentStub & { _id: string });
   }
-  await tx.commit({ visibility: "async" });
+  try {
+    await tx.commit({ visibility: "async" });
+  } catch (err) {
+    console.error(`Seeding failed: ${explain(err, dataset)}`);
+    process.exit(1);
+  }
 
   console.log(`${force ? "Wrote" : "Ensured"} ${docs.length} documents in ${projectId}/${dataset}.`);
   console.log("Next: open /studio, upload your photo and project screenshots, and confirm the WhatsApp number.");
   console.log("Stats are seeded as not verified and stay hidden until you tick Verified on each one.");
+}
+
+function explain(err: unknown, dataset: string): string {
+  const e = err as { statusCode?: number; message?: string; response?: { body?: { error?: { description?: string } } } };
+  const msg = e?.response?.body?.error?.description || e?.message || String(err);
+  if (/dataset.*not found/i.test(msg) || e?.statusCode === 404)
+    return `dataset "${dataset}" does not exist in this project. Create it at sanity.io/manage > Datasets, or fix NEXT_PUBLIC_SANITY_DATASET.`;
+  if (e?.statusCode === 401) return "the token is invalid or was deleted. Create a new one at sanity.io/manage > API > Tokens.";
+  if (e?.statusCode === 403 || /permission|insufficient/i.test(msg))
+    return "the token cannot write. Use a token with the Editor role (SANITY_API_WRITE_TOKEN).";
+  if (/ENOTFOUND|ECONNREFUSED|fetch failed|network/i.test(msg)) return "could not reach Sanity (network or firewall).";
+  return msg.split("\n")[0];
 }
 
 main().catch((err) => {
