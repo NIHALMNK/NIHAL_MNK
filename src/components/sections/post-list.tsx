@@ -34,7 +34,7 @@ export function PostList({ posts, headingLevel = "h3" }: { posts: Post[]; headin
             </div>
             {external ? (
               <a className="visit" href={href} target="_blank" rel="noopener" aria-hidden="true" tabIndex={-1}>
-                Read &nearr;
+                Read ↗
               </a>
             ) : (
               <Link className="visit" href={href} aria-hidden="true" tabIndex={-1}>

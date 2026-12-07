@@ -21,10 +21,3 @@ export const contactSchema = z.object({
 
 export type ContactInput = z.input<typeof contactSchema>;
 export type ContactData = z.output<typeof contactSchema>;
-
-export function whatsappMessage(d: Pick<ContactData, "name" | "business" | "need" | "message">): string {
-  return (
-    `Hi Nihal, I am ${d.name}${d.business ? ` from ${d.business}` : ""}. I need: ${d.need}.` +
-    (d.message ? `\n\n${d.message}` : "")
-  );
-}

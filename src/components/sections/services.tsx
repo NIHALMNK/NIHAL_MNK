@@ -12,8 +12,8 @@ export function Services({ heading, services }: { heading: SectionHeading; servi
             <article className="svc rv" key={s._id}>
               <h3>{s.title}</h3>
               <p>{s.description}</p>
-              <a className="quote" href="#contact" aria-label={`Get a quote for ${s.title}`}>
-                Get a quote &rarr;
+              <a className="quote" href="#contact">
+                Get a quote<span className="sr-only-text"> for {s.title}</span> <span aria-hidden="true">&rarr;</span>
               </a>
             </article>
           ))}

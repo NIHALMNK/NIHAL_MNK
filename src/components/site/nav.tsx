@@ -17,9 +17,10 @@ export function Nav({ settings }: { settings: SiteSettings }) {
   return (
     <header className="nav">
       <div className="wrap nav-in">
-        <Link className="logo" href="/" aria-label={`${settings.name}, home`}>
+        <Link className="logo" href="/">
           {settings.logoText}
           <span className="text-accent">.</span>
+          <span className="sr-only-text"> {settings.name}, home</span>
         </Link>
         <nav className="nav-links" aria-label="Sections">
           {links.map((l) => (

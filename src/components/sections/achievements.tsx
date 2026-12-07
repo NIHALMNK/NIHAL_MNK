@@ -15,8 +15,8 @@ export function Achievements({ heading, items }: { heading: SectionHeading; item
               <p className="iss">{a.issuer}</p>
               {a.description && <p>{a.description}</p>}
               {a.certificateUrl && (
-                <a className="visit" href={a.certificateUrl} target="_blank" rel="noopener" aria-label={`View ${a.title} certificate (opens in a new tab)`}>
-                  View certificate &nearr;
+                <a className="visit" href={a.certificateUrl} target="_blank" rel="noopener">
+                  View certificate<span className="sr-only-text">: {a.title} (opens in a new tab)</span> ↗
                 </a>
               )}
             </article>

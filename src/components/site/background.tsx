@@ -2,25 +2,17 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { onFirstInteraction } from "@/lib/defer";
 
 const NeuralBackground = dynamic(() => import("./neural-background"), { ssr: false });
 
-/** Loads the WebGL background only after the hero text has painted and the browser is idle. */
+/**
+ * The WebGL background loads after the hero text has painted: on the first scroll, touch,
+ * pointer move or key press, or a few seconds after load. This keeps the three.js chunk
+ * off the critical path on slow phones.
+ */
 export function Background() {
   const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    const start = () => !cancelled && setReady(true);
-    const idle = () => {
-      if (typeof window.requestIdleCallback === "function") window.requestIdleCallback(start, { timeout: 2500 });
-      else setTimeout(start, 600);
-    };
-    if (document.readyState === "complete") idle();
-    else window.addEventListener("load", idle, { once: true });
-    return () => {
-      cancelled = true;
-      window.removeEventListener("load", idle);
-    };
-  }, []);
+  useEffect(() => onFirstInteraction(() => setReady(true), 3500), []);
   return ready ? <NeuralBackground /> : null;
 }

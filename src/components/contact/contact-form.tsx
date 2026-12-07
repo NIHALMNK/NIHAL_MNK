@@ -1,8 +1,11 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { contactSchema, whatsappMessage, type ContactData } from "@/lib/contact";
-import { waLink } from "@/lib/site";
+import type { ContactData } from "@/lib/contact";
+import { waLink, whatsappMessage } from "@/lib/site";
+
+// zod is loaded on first interaction, not with the page, to keep the initial bundle small.
+const loadSchema = () => import("@/lib/contact").then((m) => m.contactSchema);
 
 type Field = "name" | "reply" | "business" | "need" | "message";
 type Status =
@@ -20,7 +23,7 @@ export function ContactForm({ needs, whatsappNumber }: { needs: string[]; whatsa
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const raw = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
-    const parsed = contactSchema.safeParse(raw);
+    const parsed = (await loadSchema()).safeParse(raw);
     if (!parsed.success) {
       const next: Partial<Record<Field, string>> = {};
       for (const issue of parsed.error.issues) {
@@ -66,7 +69,7 @@ export function ContactForm({ needs, whatsappNumber }: { needs: string[]; whatsa
   const wa = sent ? waLink(whatsappNumber, whatsappMessage(sent)) : null;
 
   return (
-    <form ref={formRef} className="cform rv relative" onSubmit={onSubmit} noValidate aria-label="Project enquiry">
+    <form ref={formRef} className="cform rv relative" onSubmit={onSubmit} onFocus={() => void loadSchema()} noValidate aria-label="Project enquiry">
       <div className="fld">
         <label htmlFor={fid("name")}>Your name</label>
         <input id={fid("name")} name="name" type="text" autoComplete="name" required aria-invalid={!!errors.name} aria-describedby={describe("name")} />

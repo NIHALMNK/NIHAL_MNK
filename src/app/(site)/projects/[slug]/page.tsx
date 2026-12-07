@@ -54,7 +54,7 @@ export default async function ProjectPage({ params }: Props) {
           <div className="cta-row mt-2">
             {p.liveUrl && (
               <a className="btn btn-solid" href={p.liveUrl} target="_blank" rel="noopener">
-                Visit site &nearr;
+                Visit site ↗
               </a>
             )}
             <Link className="btn btn-line" href="/#contact">

@@ -15,21 +15,33 @@ export function formatPhone(number: string | null | undefined): string | null {
   return `+${d}`;
 }
 
-const monthFmt = new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric", timeZone: "UTC" });
-const dayFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+// Fixed names rather than Intl so output is identical on every server ("Sep", not "Sept").
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const parse = (s: string) => {
+  const m = /^(\d{4})-(\d{2})(?:-(\d{2}))?/.exec(s);
+  return m ? { y: m[1], mo: MONTHS[Number(m[2]) - 1], d: m[3] ? String(Number(m[3])) : "" } : null;
+};
 
 export function formatMonth(date?: string | null): string {
   if (!date) return "Present";
-  const d = new Date(date);
-  return Number.isNaN(d.getTime()) ? date : monthFmt.format(d);
+  const p = parse(date);
+  return p?.mo ? `${p.mo} ${p.y}` : date;
 }
 
 export function formatDay(date?: string | null): string {
   if (!date) return "";
-  const d = new Date(date);
-  return Number.isNaN(d.getTime()) ? date : dayFmt.format(d);
+  const p = parse(date);
+  return p?.mo ? `${p.d} ${p.mo} ${p.y}`.trim() : date;
 }
 
 export function jsonLd(data: unknown): string {
   return JSON.stringify(data).replace(/</g, "\\u003c");
+}
+
+/** Prefilled WhatsApp text built from the contact form fields. */
+export function whatsappMessage(d: { name: string; business?: string; need: string; message?: string }): string {
+  return (
+    `Hi Nihal, I am ${d.name}${d.business ? ` from ${d.business}` : ""}. I need: ${d.need}.` +
+    (d.message ? `\n\n${d.message}` : "")
+  );
 }

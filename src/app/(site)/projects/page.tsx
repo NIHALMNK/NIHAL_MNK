@@ -33,8 +33,8 @@ export default async function ProjectsPage() {
             <p className="t mono">{p.kind}</p>
             <p className="st">{p.tech.join(", ")}</p>
             {p.liveUrl ? (
-              <a className="visit" href={p.liveUrl} target="_blank" rel="noopener" aria-label={`Visit ${p.name} (opens in a new tab)`}>
-                Visit site &nearr;
+              <a className="visit" href={p.liveUrl} target="_blank" rel="noopener">
+                Visit site<span className="sr-only-text">: {p.name} (opens in a new tab)</span> ↗
               </a>
             ) : (
               <span />

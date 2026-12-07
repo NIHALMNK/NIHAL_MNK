@@ -1,7 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
-import { contactSchema, whatsappMessage } from "@/lib/contact";
+import { contactSchema } from "@/lib/contact";
+import { whatsappMessage } from "@/lib/site";
 import { rateLimit } from "@/lib/rate-limit";
 
 const escape = (s: string) =>
