@@ -1,13 +1,34 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Syne } from "next/font/google";
+import localFont from "next/font/local";
 import { ThemeProvider } from "next-themes";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const syne = Syne({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-syne", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Self-hosted (latin subset, OFL licences in ./fonts), so builds never depend on Google Fonts.
+const syne = localFont({
+  src: [
+    { path: "./fonts/syne-latin-600-normal.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/syne-latin-800-normal.woff2", weight: "800", style: "normal" },
+  ],
+  variable: "--font-syne",
+  display: "swap",
+});
+const inter = localFont({
+  src: "./fonts/inter-latin-wght-normal.woff2",
+  weight: "100 900",
+  variable: "--font-inter",
+  display: "swap",
+});
 // Labels only: not preloaded, so the hero fonts get the bandwidth first.
-const mono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-jetbrains", display: "swap", preload: false });
+const mono = localFont({
+  src: [
+    { path: "./fonts/jetbrains-mono-latin-400-normal.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/jetbrains-mono-latin-500-normal.woff2", weight: "500", style: "normal" },
+  ],
+  variable: "--font-jetbrains",
+  display: "swap",
+  preload: false,
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
