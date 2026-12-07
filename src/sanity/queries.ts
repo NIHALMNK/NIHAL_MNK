@@ -1,16 +1,17 @@
 import { groq } from "next-sanity";
 
-const image = `{..., "dimensions": asset->metadata.dimensions{width, height}, "lqip": asset->metadata.lqip}`;
+// Cloudinary media (see src/lib/cloudinary.ts, toMedia): the stored asset fields the site uses.
+const media = `{alt, asset{secure_url, resource_type, width, height, derived[]{secure_url}}}`;
 
 export const settingsQuery = groq`*[_type == "siteSettings"][0]{
   logoText, name, jobTitle, location, availability, heroLines, heroText, heroStack, marquee,
   whatsappNumber, whatsappGreeting, contactEmail, contactLead, socials[]{label, url},
-  aboutText, languages, photo${image}, sections, processSteps[]{_key, title, text},
-  seo{title, description, keywords, ogImage${image}}
+  aboutText, languages, photo${media}, sections, processSteps[]{_key, title, text},
+  seo{title, description, keywords, ogImage${media}}
 }`;
 
 const projectFields = `_id, name, "slug": slug.current, kind, description, "tech": coalesce(tech, []),
-  liveUrl, codeUrl, "highlights": coalesce(highlights, []), screenshot${image}, "gradientFrom": coalesce(gradientFrom, "#102A5C"),
+  liveUrl, codeUrl, "highlights": coalesce(highlights, []), media${media}, "gallery": gallery[]${media}, "gradientFrom": coalesce(gradientFrom, "#102A5C"),
   "gradientTo": coalesce(gradientTo, "#4FB5FF"), "featured": coalesce(featured, false)`;
 
 const postListFields = `_id, title, "slug": slug.current, date, readTime, summary, "tags": coalesce(tags, []),

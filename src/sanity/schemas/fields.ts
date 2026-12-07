@@ -8,22 +8,19 @@ export const orderField = defineField({
   initialValue: 100,
 });
 
-export const imageWithAlt = (name: string, title: string, description?: string) =>
+/** A Cloudinary image or video field (see ./media.ts). `imageOnly` rejects videos. */
+export const mediaField = (name: string, title: string, description?: string, imageOnly = false) =>
   defineField({
     name,
     title,
-    type: "image",
+    type: "media",
     description,
-    options: { hotspot: true },
-    fields: [
-      defineField({
-        name: "alt",
-        title: "Alt text",
-        type: "string",
-        description: "Describe the image for screen readers and Google.",
-        validation: (r) => r.max(160),
-      }),
-    ],
+    validation: imageOnly
+      ? (r) =>
+          r.custom((v: { asset?: { resource_type?: string } } | undefined) =>
+            !v?.asset || v.asset.resource_type === "image" ? true : "Choose an image here, not a video.",
+          )
+      : undefined,
   });
 
 export const byOrder = [

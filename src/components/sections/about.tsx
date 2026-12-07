@@ -1,5 +1,4 @@
-import { SanityImage } from "@/components/sanity-image";
-import { hasImage } from "@/sanity/image";
+import { Media } from "@/components/media";
 import type { SiteSettings } from "@/sanity/types";
 
 export function About({ settings }: { settings: SiteSettings }) {
@@ -8,8 +7,8 @@ export function About({ settings }: { settings: SiteSettings }) {
     <section className="sec" id="about" aria-labelledby="about-title">
       <div className="wrap about">
         <div className="photo rv">
-          {hasImage(settings.photo) ? (
-            <SanityImage image={settings.photo} alt={settings.photo.alt || `Photo of ${settings.name}`} sizes="340px" aspect={4 / 5} />
+          {settings.photo ? (
+            <Media media={settings.photo} alt={settings.photo.alt || `Photo of ${settings.name}`} sizes="340px" aspect={4 / 5} />
           ) : (
             <span aria-hidden="true">{settings.logoText}</span>
           )}

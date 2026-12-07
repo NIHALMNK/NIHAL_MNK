@@ -1,16 +1,7 @@
 import type { PortableTextBlock } from "next-sanity";
+import type { MediaValue } from "@/lib/cloudinary";
 
-/** A Sanity image field value (asset reference plus optional crop/hotspot and alt text). */
-export type SanityImageValue = {
-  _type?: "image";
-  asset?: { _ref?: string; _id?: string; url?: string };
-  crop?: { top: number; bottom: number; left: number; right: number };
-  hotspot?: { x: number; y: number; height: number; width: number };
-  alt?: string;
-  /** Resolved by GROQ: intrinsic size and blur placeholder. */
-  dimensions?: { width: number; height: number } | null;
-  lqip?: string | null;
-};
+export type { MediaValue };
 
 export type SocialLink = { label: string; url: string };
 
@@ -49,14 +40,14 @@ export type SiteSettings = {
   socials: SocialLink[];
   aboutText: string;
   languages: string[];
-  photo?: SanityImageValue | null;
+  photo?: MediaValue | null;
   sections: Record<SectionKey, SectionHeading>;
   processSteps: ProcessStep[];
   seo: {
     title: string;
     description: string;
     keywords?: string[];
-    ogImage?: SanityImageValue | null;
+    ogImage?: MediaValue | null;
   };
 };
 
@@ -74,7 +65,10 @@ export type Project = {
   codeUrl?: string | null;
   /** Longer points for the project page. */
   highlights: string[];
-  screenshot?: SanityImageValue | null;
+  /** Tile image or video (Cloudinary). */
+  media?: MediaValue | null;
+  /** More images and videos for the project page. */
+  gallery: MediaValue[];
   gradientFrom: string;
   gradientTo: string;
   featured: boolean;

@@ -80,9 +80,10 @@ documents it would delete. The real run writes 31 documents: Site settings, 5 se
 3 jobs, 4 stats (all unverified), 6 skill groups, 4 certifications, 2 education entries and 2 blog
 posts, from `src/content/seed.ts` (your CV plus the reference file).
 
-Every document has a fixed ID and is written with createOrReplace, so re-running never creates
-duplicates. **It does overwrite your Studio edits to those seeded documents**, so after the first
-run, edit in Studio and only re-seed when you have changed `src/content/seed.ts` on purpose.
+Every document has a fixed ID, so re-running never creates duplicates. **It does overwrite your
+Studio edits to the fields it writes** (text, links, tags), so after the first run, edit in Studio
+and only re-seed when you have changed `src/content/seed.ts` on purpose. Fields it does not write,
+such as images and videos you added from Cloudinary, are kept.
 Documents you create yourself in Studio are never touched. Starter documents from earlier seeds that
 are no longer used (listed in `retiredIds` in `src/content/seed.ts`) are deleted.
 

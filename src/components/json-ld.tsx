@@ -1,12 +1,12 @@
 import { jsonLd, siteUrl } from "@/lib/site";
 import type { Service, SiteSettings } from "@/sanity/types";
-import { hasImage, urlFor } from "@/sanity/image";
+import { imageUrl } from "@/lib/cloudinary";
 
 /** Person + ProfessionalService structured data for the home page. */
 const city = (location: string) => location.split(",")[0].trim();
 
 export function HomeJsonLd({ settings, services }: { settings: SiteSettings; services: Service[] }) {
-  const image = hasImage(settings.photo) ? urlFor(settings.photo).width(800).url() : `${siteUrl}/og`;
+  const image = settings.photo ? imageUrl(settings.photo.url, 800) : `${siteUrl}/og`;
   const phone = settings.whatsappNumber ? `+${settings.whatsappNumber.replace(/\D/g, "")}` : undefined;
   const data = {
     "@context": "https://schema.org",

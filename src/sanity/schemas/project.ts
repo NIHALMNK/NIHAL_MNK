@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { byOrder, imageWithAlt, orderField } from "./fields";
+import { byOrder, mediaField, orderField } from "./fields";
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
@@ -22,7 +22,18 @@ export const project = defineType({
       description: "Short points shown on the project page.",
       of: [defineArrayMember({ type: "string" })],
     }),
-    imageWithAlt("screenshot", "Screenshot", "16:10 works best, at least 1600 px wide. Without one, the gradient below is shown."),
+    mediaField(
+      "media",
+      "Tile image or video",
+      "Shown on the project card and at the top of the project page. 16:10 works best; videos play muted on a loop. Without one, the gradient below is shown.",
+    ),
+    defineField({
+      name: "gallery",
+      title: "Gallery",
+      type: "array",
+      description: "More images and videos, shown on the project page.",
+      of: [defineArrayMember({ type: "media" })],
+    }),
     defineField({ name: "gradientFrom", title: "Fallback gradient: from", type: "string", initialValue: "#102A5C", validation: (r) => r.regex(HEX, { name: "hex colour like #102A5C" }) }),
     defineField({ name: "gradientTo", title: "Fallback gradient: to", type: "string", initialValue: "#4FB5FF", validation: (r) => r.regex(HEX, { name: "hex colour like #102A5C" }) }),
     defineField({ name: "featured", title: "Featured on home page", type: "boolean", initialValue: false }),
@@ -30,13 +41,12 @@ export const project = defineType({
   ],
   orderings: byOrder,
   preview: {
-    select: { title: "name", kind: "kind", media: "screenshot", featured: "featured", order: "order", live: "liveUrl" },
-    prepare: ({ title, kind, media, featured, order, live }) => ({
+    select: { title: "name", kind: "kind", type: "media.asset.resource_type", featured: "featured", order: "order", live: "liveUrl" },
+    prepare: ({ title, kind, type, featured, order, live }) => ({
       title,
-      subtitle: [order != null ? `#${order}` : null, kind, featured ? "on home" : "projects page only", live ? null : "no live URL"]
+      subtitle: [order != null ? `#${order}` : null, kind, featured ? "on home" : "projects page only", type ? `has ${type}` : null, live ? null : "no live URL"]
         .filter(Boolean)
         .join(" · "),
-      media,
     }),
   },
 });

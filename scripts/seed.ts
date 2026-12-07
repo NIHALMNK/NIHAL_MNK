@@ -7,9 +7,10 @@
  *                             e.g. leftovers from an earlier portfolio, plus stale drafts of seeded
  *                             documents. Combine with --dry-run to list them first.
  *
- * Idempotent: every document has a fixed _id and is written with createOrReplace, so running it
- * again updates the same documents and never creates duplicates. It DOES overwrite Studio edits
- * to those seeded documents (not documents you created yourself in Studio).
+ * Idempotent: every document has a fixed _id, so running it again updates the same documents and
+ * never creates duplicates. It DOES overwrite Studio edits to the fields it writes (text, links,
+ * tags); fields it does not write, such as images and videos added from Cloudinary, are kept.
+ * Documents you created yourself in Studio are not touched (unless you pass --clean).
  *
  * Needs NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET and a token with write access
  * (SANITY_API_WRITE_TOKEN, or SANITY_API_READ_TOKEN if that one is an Editor token) in .env.local.
@@ -65,7 +66,7 @@ async function main() {
       seo: { ...seedSettings.seo, ogImage: undefined },
     },
     ...seedServices.map((s, i) => ({ ...s, _type: "service", order: order(i) })),
-    ...seedProjects.map(({ slug: s, screenshot: _s, ...p }, i) => ({ ...p, _type: "project", slug: slug(s), order: order(i) })),
+    ...seedProjects.map(({ slug: s, media: _m, gallery: _g, ...p }, i) => ({ ...p, _type: "project", slug: slug(s), order: order(i) })),
     ...seedExperience.map((e, i) => ({ ...e, _type: "experience", order: order(i) })),
     ...seedStats.map((s, i) => ({ ...s, _type: "stat", order: order(i) })),
     ...seedSkills.map((s, i) => ({ ...s, _type: "skillGroup", order: order(i) })),
@@ -116,7 +117,7 @@ async function main() {
     if (process.argv.includes("--verbose")) {
       console.log(JSON.stringify(docs.map((d) => ({ ...d, body: d.body ? `[${d.body.length} blocks]` : undefined })), null, 2));
     }
-    console.log(`Would create or replace ${docs.length} documents:\n${summary}`);
+    console.log(`Would create or update ${docs.length} documents:\n${summary}`);
     console.log(`Would delete (if present) ${toDelete.length} retired starter documents: ${toDelete.join(", ")}`);
     if (clean) console.log(`--clean would also delete ${extra.length} other documents:\n${extraSummary || "  (none)"}`);
     return;
@@ -132,7 +133,11 @@ async function main() {
   }
 
   const tx = client.transaction();
-  for (const doc of docs) tx.createOrReplace(doc);
+  // Create if missing, then set only the seeded fields, so media added in Studio is kept.
+  for (const { _id, _type, ...fields } of docs) {
+    tx.createIfNotExists({ _id, _type });
+    tx.patch(_id, (p) => p.set(fields));
+  }
   // Retired starter documents, and any unpublished drafts of them.
   for (const id of toDelete) tx.delete(id).delete(`drafts.${id}`);
   for (const d of extra) tx.delete(d._id);
@@ -143,10 +148,10 @@ async function main() {
     process.exit(1);
   }
 
-  console.log(`Created or replaced ${docs.length} documents in ${projectId}/${dataset}:\n${summary}`);
+  console.log(`Created or updated ${docs.length} documents in ${projectId}/${dataset}:\n${summary}`);
   console.log(`Deleted retired starter documents (where present): ${toDelete.length}`);
   if (clean) console.log(`Deleted other documents (--clean): ${extra.length}`);
-  console.log("Next: open /studio, upload your photo and project screenshots.");
+  console.log("Next: open /studio, add your photo and project images or videos (from Cloudinary).");
   console.log("Stats are seeded as not verified and stay hidden until you tick Verified on each one.");
 }
 

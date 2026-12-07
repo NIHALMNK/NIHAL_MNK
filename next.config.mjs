@@ -2,9 +2,9 @@
 const nextConfig = {
   reactStrictMode: true,
   images: {
-    // Sanity's image pipeline does the resizing (see src/components/sanity-image.tsx),
-    // this pattern only allows next/image to accept those URLs.
-    remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io" }],
+    // Images and videos come from Cloudinary, which does the resizing (custom loader in
+    // src/components/media.tsx); this pattern only allows next/image to accept those URLs.
+    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
   },
   async redirects() {
     return [

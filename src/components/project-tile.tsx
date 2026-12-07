@@ -1,14 +1,14 @@
-import { hasImage } from "@/sanity/image";
 import type { Project } from "@/sanity/types";
-import { SanityImage } from "./sanity-image";
+import { Media } from "./media";
 
-export function ProjectTile({ project, sizes }: { project: Project; sizes: string }) {
+/** Project card art: the Cloudinary image or video if there is one, else the gradient and initial. */
+export function ProjectTile({ project, sizes, priority }: { project: Project; sizes: string; priority?: boolean }) {
   const style = { "--t1": project.gradientFrom, "--t2": project.gradientTo } as React.CSSProperties;
   return (
     <div className="tile" style={style}>
-      {hasImage(project.screenshot) ? (
+      {project.media ? (
         <div className="tile-img">
-          <SanityImage image={project.screenshot} alt={project.screenshot.alt || `${project.name} website`} sizes={sizes} />
+          <Media media={project.media} alt={project.media.alt || `${project.name} website`} sizes={sizes} priority={priority} />
         </div>
       ) : (
         <div className="tile-art" aria-hidden="true">

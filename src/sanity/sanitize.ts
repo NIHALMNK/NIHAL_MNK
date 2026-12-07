@@ -3,12 +3,16 @@
  * and drafts of older schemas linger). These helpers drop anything missing a required field
  * and fill harmless defaults, so one bad document can never crash a page.
  */
+import { toMedia } from "@/lib/cloudinary";
 import type { HomeData, Post, Project, SiteSettings, SectionKey } from "./types";
 
 const str = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter(str) : []);
 const hex = (v: unknown, d: string) => (typeof v === "string" && /^#[0-9a-fA-F]{6}$/.test(v) ? v : d);
 const list = <T>(v: unknown): T[] => (Array.isArray(v) ? (v.filter((x) => x && typeof x === "object") as T[]) : []);
+
+/** Photo and share image must be images; a video picked there is ignored. */
+const imageOnly = <T extends { type: string }>(m: T | null) => (m?.type === "image" ? m : null);
 
 export function cleanProjects(v: unknown): Project[] {
   return list<Project>(v)
@@ -19,6 +23,8 @@ export function cleanProjects(v: unknown): Project[] {
       description: str(p.description) ? p.description : "",
       tech: strs(p.tech),
       highlights: strs(p.highlights),
+      media: toMedia(p.media),
+      gallery: (Array.isArray(p.gallery) ? p.gallery : []).map(toMedia).filter((m) => m !== null),
       gradientFrom: hex(p.gradientFrom, "#102A5C"),
       gradientTo: hex(p.gradientTo, "#4FB5FF"),
       featured: Boolean(p.featured),
@@ -76,14 +82,14 @@ export function cleanSettings(data: Partial<SiteSettings> | null | undefined, de
     socials: Array.isArray(data.socials) ? list<SiteSettings["socials"][number]>(data.socials).filter((s) => str(s.label) && str(s.url)) : defaults.socials,
     aboutText: pick("aboutText", str),
     languages: Array.isArray(data.languages) ? strs(data.languages) : defaults.languages,
-    photo: data.photo ?? null,
+    photo: imageOnly(toMedia(data.photo)),
     sections,
     processSteps: steps.length ? steps.map((s) => ({ ...s, text: str(s.text) ? s.text : "" })) : defaults.processSteps,
     seo: {
       title: str(data.seo?.title) ? data.seo.title : defaults.seo.title,
       description: str(data.seo?.description) ? data.seo.description : defaults.seo.description,
       keywords: nonEmpty(data.seo?.keywords) ? strs(data.seo?.keywords) : defaults.seo.keywords,
-      ogImage: data.seo?.ogImage ?? null,
+      ogImage: imageOnly(toMedia(data.seo?.ogImage)),
     },
   };
 }

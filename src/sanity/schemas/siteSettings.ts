@@ -1,5 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { imageWithAlt } from "./fields";
+import { mediaField } from "./fields";
 
 const heading = (name: string, title: string) =>
   defineField({
@@ -75,7 +75,7 @@ export const siteSettings = defineType({
 
     defineField({ name: "aboutText", title: "About text (summary)", type: "text", rows: 6, group: "about" }),
     defineField({ name: "languages", title: "Languages", type: "array", group: "about", of: [defineArrayMember({ type: "string" })] }),
-    { ...imageWithAlt("photo", "Photo", "Portrait, at least 800 px wide. Shown in the About section."), group: "about" },
+    { ...mediaField("photo", "Photo", "Portrait, at least 800 px wide. Shown in the About section.", true), group: "about" },
 
     defineField({
       name: "sections",
@@ -124,7 +124,7 @@ export const siteSettings = defineType({
         defineField({ name: "title", title: "Home page title", type: "string", validation: (r) => r.max(70).warning("Google shows about 60 characters.") }),
         defineField({ name: "description", title: "Meta description", type: "text", rows: 3, validation: (r) => r.max(170).warning("Google shows about 155 characters.") }),
         defineField({ name: "keywords", title: "Keywords", type: "array", of: [defineArrayMember({ type: "string" })], options: { layout: "tags" } }),
-        imageWithAlt("ogImage", "Share image", "1200 × 630. Leave empty to use the generated one."),
+        mediaField("ogImage", "Share image", "1200 × 630. Leave empty to use the generated one.", true),
       ],
     }),
   ],

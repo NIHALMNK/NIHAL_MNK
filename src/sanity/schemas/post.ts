@@ -41,7 +41,7 @@ export const post = defineType({
           ],
           preview: { select: { title: "language", subtitle: "code" } },
         }),
-        defineArrayMember({ type: "image", options: { hotspot: true }, fields: [defineField({ name: "alt", type: "string" })] }),
+        defineArrayMember({ type: "media" }),
       ],
       validation: (r) =>
         r.custom((body, ctx) => {

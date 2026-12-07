@@ -125,7 +125,7 @@ export const seedServices: Service[] = [
   },
 ];
 
-// TODO(nihal): add screenshots in Studio (each project > Screenshot) and any other projects there.
+// TODO(nihal): add an image or video per project in Studio (Tile image or video, Gallery), from Cloudinary.
 // Untick "Featured" to keep a project off the home page; it still shows on /projects.
 export const seedProjects: Project[] = [
   {
@@ -144,7 +144,8 @@ export const seedProjects: Project[] = [
       "Sanity CMS so the brand can update content without a developer",
       "Automated inquiry forms and lead capture",
     ],
-    screenshot: null,
+    media: null,
+    gallery: [],
     gradientFrom: "#0F3D2E",
     gradientTo: "#7FD1A0",
     featured: true,
@@ -168,7 +169,8 @@ export const seedProjects: Project[] = [
       "Runs on AWS EC2 with Docker, NGINX and CI/CD; tested with Jest and Supertest",
       "Resolved 5+ production incidents under 100+ concurrent sessions",
     ],
-    screenshot: null,
+    media: null,
+    gallery: [],
     gradientFrom: "#3B1D6E",
     gradientTo: "#FF8A5B",
     featured: true,
@@ -191,7 +193,8 @@ export const seedProjects: Project[] = [
       "8-table PostgreSQL schema in third normal form",
       "Deployed on AWS EC2 with NGINX and SSL",
     ],
-    screenshot: null,
+    media: null,
+    gallery: [],
     gradientFrom: "#102A5C",
     gradientTo: "#4FB5FF",
     featured: true,
@@ -210,7 +213,8 @@ export const seedProjects: Project[] = [
       "Live presence and media sharing",
       "Deployed on Vercel",
     ],
-    screenshot: null,
+    media: null,
+    gallery: [],
     gradientFrom: "#5C1030",
     gradientTo: "#FFB347",
     featured: true,
