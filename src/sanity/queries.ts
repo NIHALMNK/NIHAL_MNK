@@ -3,14 +3,14 @@ import { groq } from "next-sanity";
 const image = `{..., "dimensions": asset->metadata.dimensions{width, height}, "lqip": asset->metadata.lqip}`;
 
 export const settingsQuery = groq`*[_type == "siteSettings"][0]{
-  logoText, name, location, availability, heroLines, heroText, heroStack, marquee,
+  logoText, name, jobTitle, location, availability, heroLines, heroText, heroStack, marquee,
   whatsappNumber, whatsappGreeting, contactEmail, contactLead, socials[]{label, url},
   aboutText, languages, photo${image}, sections, processSteps[]{_key, title, text},
   seo{title, description, keywords, ogImage${image}}
 }`;
 
 const projectFields = `_id, name, "slug": slug.current, kind, description, "tech": coalesce(tech, []),
-  liveUrl, screenshot${image}, "gradientFrom": coalesce(gradientFrom, "#102A5C"),
+  liveUrl, codeUrl, "highlights": coalesce(highlights, []), screenshot${image}, "gradientFrom": coalesce(gradientFrom, "#102A5C"),
   "gradientTo": coalesce(gradientTo, "#4FB5FF"), "featured": coalesce(featured, false)`;
 
 const postListFields = `_id, title, "slug": slug.current, date, readTime, summary, "tags": coalesce(tags, []),
@@ -21,10 +21,10 @@ const ordered = `| order(coalesce(order, 999) asc, _createdAt asc)`;
 export const homeQuery = groq`{
   "services": *[_type == "service"] ${ordered} {_id, title, description},
   "projects": *[_type == "project" && featured == true && defined(slug.current)] ${ordered} {${projectFields}},
-  "experience": *[_type == "experience"] ${ordered} {_id, role, company, place, startDate, endDate, description},
+  "experience": *[_type == "experience"] ${ordered} {_id, role, company, place, startDate, endDate, description, "bullets": coalesce(bullets, [])},
   "stats": *[_type == "stat" && verified == true] ${ordered} {_id, number, label, verified},
   "skills": *[_type == "skillGroup"] ${ordered} {_id, name, "chips": coalesce(chips, [])},
-  "achievements": *[_type == "achievement"] ${ordered} {_id, title, issuer, date, description, certificateUrl},
+  "achievements": *[_type == "achievement"] ${ordered} {_id, title, issuer, date, description, certificateUrl, credentialId},
   "education": *[_type == "education"] ${ordered} {_id, title, institution, years},
   "posts": *[_type == "post" && defined(slug.current)] | order(date desc) [0...4] {${postListFields}}
 }`;

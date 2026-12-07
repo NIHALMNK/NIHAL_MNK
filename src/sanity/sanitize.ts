@@ -18,6 +18,7 @@ export function cleanProjects(v: unknown): Project[] {
       kind: str(p.kind) ? p.kind : "",
       description: str(p.description) ? p.description : "",
       tech: strs(p.tech),
+      highlights: strs(p.highlights),
       gradientFrom: hex(p.gradientFrom, "#102A5C"),
       gradientTo: hex(p.gradientTo, "#4FB5FF"),
       featured: Boolean(p.featured),
@@ -35,7 +36,9 @@ export function cleanHome(v: unknown): HomeData {
   return {
     services: list<HomeData["services"][number]>(h.services).filter((s) => str(s.title)).map((s) => ({ ...s, description: str(s.description) ? s.description : "" })),
     projects: cleanProjects(h.projects),
-    experience: list<HomeData["experience"][number]>(h.experience).filter((x) => str(x.role) && str(x.company)),
+    experience: list<HomeData["experience"][number]>(h.experience)
+      .filter((x) => str(x.role) && str(x.company))
+      .map((x) => ({ ...x, place: str(x.place) ? x.place : "", bullets: strs(x.bullets) })),
     stats: list<HomeData["stats"][number]>(h.stats).filter((s) => str(s.number) && str(s.label) && s.verified === true),
     skills: list<HomeData["skills"][number]>(h.skills).filter((g) => str(g.name)).map((g) => ({ ...g, chips: strs(g.chips) })),
     achievements: list<HomeData["achievements"][number]>(h.achievements).filter((a) => str(a.title)).map((a) => ({ ...a, issuer: str(a.issuer) ? a.issuer : "", date: str(a.date) ? a.date : "" })),
@@ -59,6 +62,7 @@ export function cleanSettings(data: Partial<SiteSettings> | null | undefined, de
     ...defaults,
     logoText: pick("logoText", str),
     name: pick("name", str),
+    jobTitle: pick("jobTitle", str),
     location: pick("location", str),
     availability: pick("availability", str),
     heroLines: nonEmpty(data.heroLines) ? strs(data.heroLines) : defaults.heroLines,

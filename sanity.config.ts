@@ -8,6 +8,10 @@ import { schemaTypes, SINGLETONS } from "./src/sanity/schemas";
 
 const singletonTypes = new Set<string>(Object.keys(SINGLETONS));
 
+type Ordering = { field: string; direction: "asc" | "desc" }[];
+const BY_ORDER: Ordering = [{ field: "order", direction: "asc" }, { field: "_createdAt", direction: "asc" }];
+const BY_DATE: Ordering = [{ field: "date", direction: "desc" }];
+
 export default defineConfig({
   basePath: "/studio",
   name: "mnk-portfolio",
@@ -16,8 +20,14 @@ export default defineConfig({
   dataset,
   plugins: [
     structureTool({
-      structure: (S) =>
-        S.list()
+      structure: (S) => {
+        // Each content type is its own list, sorted the same way the site shows it.
+        const list = (type: string, title: string, ordering: Ordering = BY_ORDER) =>
+          S.listItem()
+            .title(title)
+            .schemaType(type)
+            .child(S.documentTypeList(type).title(title).defaultOrdering(ordering));
+        return S.list()
           .title("Content")
           .items([
             S.listItem()
@@ -25,17 +35,18 @@ export default defineConfig({
               .id("siteSettings")
               .child(S.document().schemaType("siteSettings").documentId(SINGLETONS.siteSettings).title("Site settings")),
             S.divider(),
-            S.documentTypeListItem("project").title("Projects"),
-            S.documentTypeListItem("service").title("Services"),
-            S.documentTypeListItem("skillGroup").title("Skills"),
+            list("project", "Projects"),
+            list("service", "Services"),
+            list("skillGroup", "Skills"),
             S.divider(),
-            S.documentTypeListItem("experience").title("Experience"),
-            S.documentTypeListItem("stat").title("Experience stats"),
-            S.documentTypeListItem("education").title("Education"),
-            S.documentTypeListItem("achievement").title("Achievements"),
+            list("experience", "Experience"),
+            list("stat", "Experience stats"),
+            list("education", "Education"),
+            list("achievement", "Achievements"),
             S.divider(),
-            S.documentTypeListItem("post").title("Blog posts"),
-          ]),
+            list("post", "Blog posts", BY_DATE),
+          ]);
+      },
     }),
     visionTool({ defaultApiVersion: apiVersion }),
   ],

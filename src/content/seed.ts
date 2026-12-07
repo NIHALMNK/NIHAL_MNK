@@ -1,13 +1,15 @@
 /**
- * Day-one content, taken only from the reference prototype
+ * Site content, from Nihal's CV (Dec 2026) and the reference prototype
  * (docs/reference/Nihal-portfolio-reference.html).
  *
  * This file has two jobs:
- * 1. `npm run seed` uploads it to Sanity (scripts/seed.ts). After that, Sanity is the
- *    source of truth: edit content in /studio, not here.
+ * 1. `npm run seed` uploads it to Sanity (scripts/seed.ts). Every document has a fixed _id and
+ *    is written with createOrReplace, so re-running updates documents instead of duplicating them.
+ *    After seeding, edit content in /studio. Re-running the seed overwrites those same documents.
  * 2. It is the last-resort fallback the site renders when Sanity is not configured or
  *    cannot be reached and no newer copy is cached, so the page is never blank.
  *
+ * Rules: only facts Nihal provided. No visa status anywhere. Stats stay unverified until ticked in Studio.
  * Anything marked TODO is something only Nihal can provide.
  */
 import type { PortableTextBlock } from "next-sanity";
@@ -27,12 +29,13 @@ import postBodies from "./post-bodies.json";
 export const seedSettings: SiteSettings = {
   logoText: "MNK",
   name: "Mohammed Nihal K",
-  location: "Dubai",
-  availability: "Web developer in Dubai, open for projects",
+  jobTitle: "Software Developer",
+  location: "Dubai, UAE",
+  availability: "Software developer in Dubai, available immediately, onsite",
   heroLines: ["Websites", "that make the", "phone ring."],
   heroText:
     "I build fast, mobile-first sites for restaurants, clinics, salons and trading companies, and set them up to be found on Google.",
-  heroStack: "Next.js / React / Node.js / MongoDB / Sanity",
+  heroStack: "React.js / Next.js / Node.js / TypeScript / Python",
   marquee: [
     "Business websites",
     "Landing pages",
@@ -40,17 +43,18 @@ export const seedSettings: SiteSettings = {
     "Google Business Profile",
     "Web apps",
   ],
-  // TODO(nihal): confirm this is your WhatsApp number (digits only, with country code).
-  // The brief gave it as "[+971 567869483]". Change it in Studio > Site settings.
   whatsappNumber: "971567869483",
   whatsappGreeting: "Hi Nihal, I saw your portfolio and would like to talk about a website.",
-  contactEmail: "nihal04x@gmail.com",
+  contactEmail: "mohammednihal.dev@gmail.com",
   contactLead: "Tell me about your business and what you need. I reply on WhatsApp.",
-  socials: [{ label: "GitHub", url: "https://github.com/NIHALMNK" }],
+  socials: [
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/mern-mohammed-nihal-k" },
+    { label: "GitHub", url: "https://github.com/NIHALMNK" },
+  ],
   aboutText:
-    "I'm Nihal, a full-stack developer from Kasaragod, Kerala, now based in Dubai. I've shipped stores, chat apps and brand sites with Next.js, React and Node. Now I'm adding SEO and Google Ads, so the sites I build get found as well as admired.",
-  languages: ["Malayalam", "English"],
-  // TODO(nihal): upload your photo in Studio > Site settings > Photo.
+    "Software developer who builds and ships production web applications, RESTful APIs, and AI-integrated solutions for real clients with React.js, Next.js, Node.js, TypeScript, and Python. Works with OpenAI API, LangChain, and RAG pipelines, secures systems with JWT and OAuth 2.0, integrates payments, and builds real-time features with Socket.IO and WebRTC. Deploys with Docker, AWS EC2, and CI/CD, and has shipped 3 live applications independently.",
+  languages: ["English (Professional)", "Malayalam (Native)"],
+  // TODO(nihal): upload your photo in Studio > Site settings > About > Photo.
   photo: null,
   sections: {
     services: { label: "Services for small businesses in Dubai", title: "What I build for you" },
@@ -58,7 +62,7 @@ export const seedSettings: SiteSettings = {
     experience: { label: "Experience", title: "Where I've shipped" },
     skills: { label: "Technical skills", title: "Skills and tools" },
     process: { label: "Process", title: "From first call to launch" },
-    achievements: { label: "Achievements", title: "Training and certificates" },
+    achievements: { label: "Certifications", title: "Training and certificates" },
     blog: { label: "Blog", title: "Engineering notes" },
     about: { label: "About", title: "About" },
     contact: { label: "Contact", title: "Let's talk." },
@@ -73,16 +77,16 @@ export const seedSettings: SiteSettings = {
     { title: "Support", text: "Changes, fixes and a short monthly report." },
   ],
   seo: {
-    title: "Mohammed Nihal K | Web developer in Dubai",
+    title: "Mohammed Nihal K | Software developer in Dubai",
     description:
-      "Web developer in Dubai building fast, mobile-first websites for small businesses: restaurants, clinics, salons and trading companies, set up to be found on Google.",
+      "Software developer in Dubai building fast websites, web apps and AI-integrated tools for small businesses: restaurants, clinics, salons and trading companies.",
     keywords: [
       "web developer Dubai",
+      "software developer Dubai",
       "website for small business Dubai",
       "Next.js developer Dubai",
-      "website for restaurant Dubai",
-      "website for clinic Dubai",
-      "website for salon Dubai",
+      "React developer Dubai",
+      "MERN developer Dubai",
       "local SEO Dubai",
     ],
     ogImage: null,
@@ -121,18 +125,25 @@ export const seedServices: Service[] = [
   },
 ];
 
-// TODO(nihal): add screenshots in Studio (each project > Screenshot) and add your other
-// projects there. Untick "Featured" to keep a project off the home page; it still shows on /projects.
+// TODO(nihal): add screenshots in Studio (each project > Screenshot) and any other projects there.
+// Untick "Featured" to keep a project off the home page; it still shows on /projects.
 export const seedProjects: Project[] = [
   {
     _id: "project-hydrops",
     name: "Hydrops",
     slug: "hydrops",
-    kind: "Brand site",
+    kind: "Brand website",
     description:
-      "Brand site for a pure coconut oil company. A CMS the owner edits himself, scroll animation and SEO built in.",
-    tech: ["Next.js", "Sanity", "GSAP"],
-    liveUrl: "https://hydropsindia.com",
+      "Website for a Kerala coconut oil brand, with a Sanity CMS for dynamic content, automated inquiry forms and lead capture.",
+    tech: ["Next.js", "TypeScript", "Sanity CMS"],
+    // TODO(nihal): add the live URL in Studio once the site is public.
+    liveUrl: null,
+    codeUrl: null,
+    highlights: [
+      "Built and maintain the site as a freelance project",
+      "Sanity CMS so the brand can update content without a developer",
+      "Automated inquiry forms and lead capture",
+    ],
     screenshot: null,
     gradientFrom: "#0F3D2E",
     gradientTo: "#7FD1A0",
@@ -140,12 +151,23 @@ export const seedProjects: Project[] = [
   },
   {
     _id: "project-kizuna-fitness",
-    name: "Kizuna Fitness",
-    slug: "kizuna-fitness",
-    kind: "Marketplace",
-    description: "A coaching marketplace where trainers and clients meet in real-time video consultations.",
-    tech: ["Next.js", "TypeScript", "MongoDB"],
+    name: "KizunaFit",
+    slug: "kizunafit",
+    kind: "Multi-role fitness marketplace",
+    description:
+      "A production marketplace for trainers, clients and admins, with real-time chat, WebRTC video calls and OpenAI-powered features.",
+    tech: ["Next.js", "TypeScript", "MongoDB", "Socket.IO", "WebRTC", "OpenAI API", "Redis", "Razorpay", "Docker", "AWS EC2"],
     liveUrl: "https://kizunafit.online",
+    codeUrl: "https://github.com/NIHALMNK/KIZUNA_FIT",
+    highlights: [
+      "Three roles (trainer, client, admin) built with Clean Architecture and DDD",
+      "Socket.IO chat, WebRTC video calls and OpenAI-powered features",
+      "Google OAuth 2.0 and Redis-backed JWT rotation",
+      "Razorpay HMAC webhooks with idempotency, retry and an audit trail",
+      "MongoDB compound indexes, $lookup and $facet aggregations",
+      "Runs on AWS EC2 with Docker, NGINX and CI/CD; tested with Jest and Supertest",
+      "Resolved 5+ production incidents under 100+ concurrent sessions",
+    ],
     screenshot: null,
     gradientFrom: "#3B1D6E",
     gradientTo: "#FF8A5B",
@@ -153,12 +175,22 @@ export const seedProjects: Project[] = [
   },
   {
     _id: "project-tactics-store",
-    name: "TACTICS Store",
-    slug: "tactics-store",
-    kind: "E-commerce",
-    description: "A full online store with user roles, a checkout flow and deployment on AWS.",
-    tech: ["Node.js", "Express", "MongoDB"],
+    name: "TACTICS",
+    slug: "tactics",
+    kind: "MERN e-commerce platform",
+    description:
+      "A full online store with a Tailwind CSS storefront, order tracking, an admin dashboard, role-based access and Razorpay checkout.",
+    tech: ["Node.js", "Express", "MongoDB", "PostgreSQL", "Tailwind CSS", "Razorpay", "AWS EC2", "NGINX"],
     liveUrl: "https://tactics-a8ef.onrender.com",
+    codeUrl: "https://github.com/NIHALMNK/TACTICS",
+    highlights: [
+      "Tailwind CSS storefront with 4-state order tracking",
+      "Admin dashboard with 6 analytics reports built on CTEs",
+      "JWT and RBAC across 4 permission levels",
+      "Razorpay checkout with refunds",
+      "8-table PostgreSQL schema in third normal form",
+      "Deployed on AWS EC2 with NGINX and SSL",
+    ],
     screenshot: null,
     gradientFrom: "#102A5C",
     gradientTo: "#4FB5FF",
@@ -168,10 +200,16 @@ export const seedProjects: Project[] = [
     _id: "project-chattify",
     name: "Chattify",
     slug: "chattify",
-    kind: "Real-time app",
-    description: "Real-time chat with live presence and media sharing.",
-    tech: ["React", "Socket.IO", "Node.js"],
+    kind: "Real-time chat application",
+    description: "Real-time 1-to-1 messaging with live presence and media sharing.",
+    tech: ["React", "Socket.IO", "Node.js", "Vercel"],
     liveUrl: "https://chattify-rho.vercel.app",
+    codeUrl: "https://github.com/NIHALMNK/Chattify",
+    highlights: [
+      "Sub-100 ms 1-to-1 messaging with 50+ concurrent users",
+      "Live presence and media sharing",
+      "Deployed on Vercel",
+    ],
     screenshot: null,
     gradientFrom: "#5C1030",
     gradientTo: "#FFB347",
@@ -181,91 +219,154 @@ export const seedProjects: Project[] = [
 
 export const seedExperience: Experience[] = [
   {
+    _id: "experience-freelance",
+    role: "Freelance Software Developer",
+    company: "Self-Employed",
+    place: "",
+    startDate: "2026-10-01",
+    endDate: null,
+    description: null,
+    bullets: [
+      "Take on freelance software projects for clients, delivering Next.js and TypeScript websites and applications",
+      "Built and maintain the website for Hydrops, a Kerala coconut oil brand, with a Sanity CMS for dynamic content, automated inquiry forms, and lead capture",
+      "Ran Google Ads campaigns for client lead generation, bringing in 100+ client inquiries",
+    ],
+  },
+  {
     _id: "experience-hoja-techademy",
-    role: "MERN Stack Developer",
-    company: "Hoja Techademy",
-    place: "Malappuram",
+    role: "Software Developer",
+    company: "Hoja",
+    place: "Malappuram, Kerala, India",
     startDate: "2026-05-01",
     endDate: "2026-09-01",
-    description:
-      "Built a production CRM that merged three internal tools into one, automated Meta Lead Ads intake, and handled CI/CD and AWS EC2 deployment.",
+    description: null,
+    bullets: [
+      "Architected a React.js and TypeScript dashboard application that unified 3 disconnected tools into one counsellor dashboard with lead management and real-time inquiry tracking",
+      "Engineered an idempotent Meta Lead Ads webhook pipeline that removed 100% of manual data entry for 200+ daily leads; built 10+ shared UI components, cutting new-feature UI time by 60%",
+      "Built a Node.js and Express.js REST API (20+ endpoints) with JWT, OAuth 2.0, and RBAC across 5 roles, on a PostgreSQL schema (8+ tables) with CTEs and aggregations",
+      "Integrated Razorpay (HMAC webhook verification, idempotency keys, retry logic); cut latency by 40% with Redis caching",
+      "Automated 3+ workflows with Python workers (saving 2+ hours a day); reached 80%+ test coverage with Jest and Supertest; kept 99%+ uptime over 4 months with Docker, CI/CD, and AWS EC2",
+    ],
   },
   {
     _id: "experience-skilltrai",
-    role: "MERN Stack Developer",
+    role: "Software Developer",
     company: "Skilltrai",
-    place: "Malappuram",
+    place: "Malappuram, Kerala, India",
     startDate: "2025-08-01",
     endDate: "2026-05-01",
-    description:
-      "Delivered full-stack and AI-integrated web apps for business clients, including e-commerce platforms and chatbot and workflow automation tools.",
-  },
-  {
-    _id: "experience-freelance",
-    role: "Freelance MERN Stack Developer",
-    company: "Independent",
-    place: "Kerala",
-    startDate: "2024-08-01",
-    endDate: "2025-07-01",
-    description:
-      "Built a fitness coaching marketplace with WebRTC video and Socket.IO messaging, and an e-commerce platform deployed on AWS.",
+    description: null,
+    bullets: [
+      "Built AI-integrated applications (chatbots, virtual assistants, and workflow automation) with OpenAI API and LangChain, cutting client manual overhead by 40%+",
+      "Delivered e-commerce, EdTech, and service applications for real clients, with checkout and payment gateway integration",
+      "Deployed 5+ apps to AWS with Docker and GitHub Actions CI/CD, holding 95%+ on-time delivery across 5+ concurrent client projects",
+    ],
   },
 ];
 
-// These are Nihal's own claims. They stay hidden on the live site until he ticks
-// "Verified" on each one in Studio.
+// Nihal's own claims: hidden on the live site until "Verified" is ticked on each one in Studio.
 export const seedStats: Stat[] = [
-  { _id: "stat-daily-leads", number: "200+", label: "daily leads brought in automatically for one client", verified: false },
-  { _id: "stat-aws-apps", number: "5+", label: "apps deployed on AWS", verified: false },
-  { _id: "stat-less-manual-work", number: "40%+", label: "less manual work for clients", verified: false },
+  { _id: "stat-live-apps", number: "3", label: "live applications shipped independently", verified: false },
+  { _id: "stat-daily-leads", number: "200+", label: "daily leads automated (Meta Lead Ads pipeline)", verified: false },
+  { _id: "stat-google-ads-inquiries", number: "100+", label: "client inquiries from Google Ads", verified: false },
+  { _id: "stat-uptime", number: "99%+", label: "uptime over 4 months", verified: false },
 ];
 
 export const seedSkills: SkillGroup[] = [
+  { _id: "skills-languages", name: "Languages", chips: ["JavaScript (ES6+)", "TypeScript", "Python", "SQL", "HTML5", "CSS3"] },
   {
-    _id: "skills-build",
-    name: "Build",
-    chips: ["Next.js", "React.js", "Node.js", "Express.js", "MongoDB", "TypeScript", "JavaScript ES6+", "SQL", "Tailwind CSS"],
+    _id: "skills-frontend",
+    name: "Frontend",
+    chips: ["React.js", "Next.js", "Redux Toolkit", "Zustand", "TanStack Query", "Tailwind CSS", "shadcn/ui", "Material UI"],
   },
-  { _id: "skills-realtime-cloud", name: "Real-time and cloud", chips: ["WebRTC", "Socket.IO", "AWS EC2", "Docker", "Git", "CI/CD"] },
-  { _id: "skills-content-motion", name: "Content and motion", chips: ["Sanity CMS", "GSAP", "SEO basics"] },
-  { _id: "skills-design", name: "Design", chips: ["Figma", "Adobe XD"] },
   {
-    _id: "skills-working-method",
-    name: "Working method",
-    chips: ["Clean architecture", "Zero-to-one delivery", "AI-assisted coding (ChatGPT, Gemini, Claude)"],
+    _id: "skills-backend",
+    name: "Backend",
+    chips: ["Node.js", "Express.js", "Mongoose", "RESTful APIs", "Socket.IO", "WebRTC", "JWT", "OAuth 2.0", "RBAC", "Zod"],
+  },
+  { _id: "skills-databases", name: "Databases", chips: ["MongoDB", "PostgreSQL", "Redis"] },
+  {
+    _id: "skills-ai-integrations",
+    name: "AI & Integrations",
+    chips: ["OpenAI API", "LangChain", "RAG Pipelines", "MCP", "Prompt Engineering", "GitHub Copilot", "Razorpay", "Cloudinary"],
+  },
+  {
+    _id: "skills-devops-tools",
+    name: "DevOps & Tools",
+    chips: ["Git", "Docker", "AWS EC2", "GitHub Actions CI/CD", "NGINX", "Vercel", "Linux", "Jest", "Supertest"],
   },
 ];
 
 export const seedAchievements: Achievement[] = [
   {
-    _id: "achievement-postman",
-    title: "Postman API Student Expert",
-    issuer: "Postman",
-    date: "Nov 2025",
-    description: "Certified in API testing, documentation and automation.",
+    _id: "achievement-hackerrank-frontend-react",
+    title: "Frontend Developer (React)",
+    issuer: "HackerRank",
+    date: "Nov 2026",
+    description: null,
     certificateUrl: null,
+    credentialId: "E2648AE0EFC4",
+  },
+  {
+    _id: "achievement-hackerrank-software-engineer",
+    title: "Software Engineer",
+    issuer: "HackerRank",
+    date: "Nov 2026",
+    description: null,
+    certificateUrl: null,
+    credentialId: "8A149BA2E351",
+  },
+  {
+    _id: "achievement-google-generative-ai",
+    title: "Generative AI with Google Cloud",
+    issuer: "Google Tech Labs Initiative",
+    date: "Oct 2023",
+    description: null,
+    certificateUrl: null,
+    credentialId: null,
   },
   {
     _id: "achievement-namaste-js",
     title: "Namaste JavaScript",
-    issuer: "NamasteDev",
-    date: "2025",
-    description: "Video course on how JavaScript works under the hood.",
-    certificateUrl: null,
-  },
-  {
-    _id: "achievement-brototype",
-    title: "MERN Stack Development",
-    issuer: "Brototype",
+    issuer: "NamasteDev.com (Akshay Saini)",
     date: "2024",
-    description: "Professional full-stack training with real-world projects.",
+    description: null,
     certificateUrl: null,
+    credentialId: null,
   },
 ];
 
 export const seedEducation: Education[] = [
-  { _id: "education-brototype", title: "MERN Stack Web Development Bootcamp", institution: "Brototype, Kerala", years: "2023 to 2024" },
-  { _id: "education-higher-secondary", title: "Higher Secondary, Computer Science", institution: "Kerala State Board", years: "2021 to 2023" },
+  {
+    _id: "education-brototype",
+    title: "Full-Stack MERN Development (Intensive Bootcamp)",
+    institution: "Brototype (Brocamp), Kochi, Kerala",
+    years: "Aug 2024 to Jul 2025",
+  },
+  {
+    _id: "education-bba",
+    title: "Bachelor of Business Administration (BBA)",
+    institution: "MES Kalladi College, University of Calicut",
+    years: "2021 to 2024",
+  },
+];
+
+/**
+ * Starter documents from earlier versions of the seed that are no longer used.
+ * `npm run seed` deletes them (and any drafts of them). Documents you create in Studio
+ * are never touched.
+ */
+export const retiredIds = [
+  "stat-aws-apps",
+  "stat-less-manual-work",
+  "skills-build",
+  "skills-realtime-cloud",
+  "skills-content-motion",
+  "skills-design",
+  "skills-working-method",
+  "achievement-postman",
+  "achievement-brototype",
+  "education-higher-secondary",
 ];
 
 const bodies = postBodies as unknown as Record<string, PortableTextBlock[]>;

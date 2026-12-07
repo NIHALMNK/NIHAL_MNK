@@ -13,7 +13,10 @@ export const skillGroup = defineType({
   orderings: byOrder,
   preview: {
     select: { title: "name", chips: "chips" },
-    prepare: ({ title, chips }) => ({ title, subtitle: Array.isArray(chips) ? chips.join(", ") : "" }),
+    prepare: ({ title, chips }) => ({
+      title,
+      subtitle: Array.isArray(chips) ? `${chips.length} skills: ${chips.join(", ")}` : "No skills yet",
+    }),
   },
 });
 
@@ -27,10 +30,14 @@ export const achievement = defineType({
     defineField({ name: "date", type: "string", description: "As it should read, e.g. Nov 2025 or 2024." }),
     defineField({ name: "description", type: "text", rows: 2 }),
     defineField({ name: "certificateUrl", title: "Certificate URL", type: "url" }),
+    defineField({ name: "credentialId", title: "Credential ID", type: "string" }),
     orderField,
   ],
   orderings: byOrder,
-  preview: { select: { title: "title", subtitle: "issuer" } },
+  preview: {
+    select: { title: "title", issuer: "issuer", date: "date" },
+    prepare: ({ title, issuer, date }) => ({ title, subtitle: [issuer, date].filter(Boolean).join(" · ") }),
+  },
 });
 
 export const education = defineType({
@@ -44,5 +51,8 @@ export const education = defineType({
     orderField,
   ],
   orderings: byOrder,
-  preview: { select: { title: "title", subtitle: "institution" } },
+  preview: {
+    select: { title: "title", institution: "institution", years: "years" },
+    prepare: ({ title, institution, years }) => ({ title, subtitle: [institution, years].filter(Boolean).join(" · ") }),
+  },
 });

@@ -1,4 +1,4 @@
-import { defineField, defineType } from "sanity";
+import { defineArrayMember, defineField, defineType } from "sanity";
 import { byOrder, orderField } from "./fields";
 
 export const experience = defineType({
@@ -11,11 +11,24 @@ export const experience = defineType({
     defineField({ name: "place", type: "string" }),
     defineField({ name: "startDate", title: "Start", type: "date", options: { dateFormat: "MMM YYYY" }, validation: (r) => r.required() }),
     defineField({ name: "endDate", title: "End", type: "date", options: { dateFormat: "MMM YYYY" }, description: "Leave empty if you still work here (shows “Present”)." }),
-    defineField({ name: "description", type: "text", rows: 3 }),
+    defineField({ name: "description", title: "Summary (optional)", type: "text", rows: 2 }),
+    defineField({
+      name: "bullets",
+      title: "What I did",
+      type: "array",
+      description: "One achievement per line, shown as a list.",
+      of: [defineArrayMember({ type: "text", rows: 2 })],
+    }),
     orderField,
   ],
-  orderings: [{ title: "Newest first", name: "startDesc", by: [{ field: "startDate", direction: "desc" }] }, ...byOrder],
-  preview: { select: { title: "role", subtitle: "company" } },
+  orderings: [...byOrder, { title: "Newest first", name: "startDesc", by: [{ field: "startDate", direction: "desc" }] }],
+  preview: {
+    select: { role: "role", company: "company", start: "startDate", end: "endDate" },
+    prepare: ({ role, company, start, end }) => ({
+      title: role,
+      subtitle: `${company ?? ""} · ${start ? String(start).slice(0, 7) : "?"} to ${end ? String(end).slice(0, 7) : "present"}`,
+    }),
+  },
 });
 
 export const stat = defineType({
@@ -37,6 +50,6 @@ export const stat = defineType({
   orderings: byOrder,
   preview: {
     select: { n: "number", l: "label", v: "verified" },
-    prepare: ({ n, l, v }) => ({ title: `${n} ${l}`, subtitle: v ? "Verified, shown" : "Not verified, hidden" }),
+    prepare: ({ n, l, v }) => ({ title: `${n} ${l}`, subtitle: v ? "✓ Verified, shown on site" : "Not verified, hidden from site" }),
   },
 });

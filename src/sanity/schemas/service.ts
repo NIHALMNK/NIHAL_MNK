@@ -12,5 +12,8 @@ export const service = defineType({
     orderField,
   ],
   orderings: byOrder,
-  preview: { select: { title: "title", subtitle: "description" } },
+  preview: {
+    select: { title: "title", description: "description", order: "order" },
+    prepare: ({ title, description, order }) => ({ title, subtitle: `${order != null ? `#${order} · ` : ""}${description ?? ""}` }),
+  },
 });

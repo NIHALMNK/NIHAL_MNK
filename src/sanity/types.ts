@@ -34,6 +34,8 @@ export type ProcessStep = { _key?: string; title: string; text: string };
 export type SiteSettings = {
   logoText: string;
   name: string;
+  /** Job title, e.g. "Software Developer". Used in structured data and the About section. */
+  jobTitle: string;
   location: string;
   availability: string;
   heroLines: string[];
@@ -68,6 +70,10 @@ export type Project = {
   description: string;
   tech: string[];
   liveUrl?: string | null;
+  /** Public source code, e.g. a GitHub repo. */
+  codeUrl?: string | null;
+  /** Longer points for the project page. */
+  highlights: string[];
   screenshot?: SanityImageValue | null;
   gradientFrom: string;
   gradientTo: string;
@@ -82,6 +88,7 @@ export type Experience = {
   startDate: string;
   endDate?: string | null;
   description?: string | null;
+  bullets: string[];
 };
 
 export type Stat = { _id: string; number: string; label: string; verified: boolean };
@@ -95,6 +102,7 @@ export type Achievement = {
   date: string;
   description?: string | null;
   certificateUrl?: string | null;
+  credentialId?: string | null;
 };
 
 export type Education = { _id: string; title: string; institution: string; years: string };

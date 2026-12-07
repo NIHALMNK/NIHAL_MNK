@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { orderField } from "./fields";
 
 export const post = defineType({
   name: "post",
@@ -51,7 +52,11 @@ export const post = defineType({
           return true;
         }),
     }),
+    { ...orderField, description: "Only used to sort posts in Studio. The site lists posts newest first." },
   ],
   orderings: [{ title: "Newest first", name: "dateDesc", by: [{ field: "date", direction: "desc" }] }],
-  preview: { select: { title: "title", subtitle: "date" } },
+  preview: {
+    select: { title: "title", date: "date", external: "externalUrl" },
+    prepare: ({ title, date, external }) => ({ title, subtitle: `${date ?? "No date"}${external ? " · external link" : ""}` }),
+  },
 });

@@ -28,7 +28,8 @@ export const siteSettings = defineType({
   fields: [
     defineField({ name: "logoText", title: "Logo text", type: "string", group: "hero", description: 'Shown as "MNK." with an accent dot.', validation: (r) => r.required().max(12) }),
     defineField({ name: "name", title: "Full name", type: "string", group: "hero", validation: (r) => r.required() }),
-    defineField({ name: "location", title: "City (nav clock label)", type: "string", group: "hero", initialValue: "Dubai" }),
+    defineField({ name: "jobTitle", title: "Job title", type: "string", group: "hero", description: "e.g. Software Developer. Used in the About section and for Google." }),
+    defineField({ name: "location", title: "Location", type: "string", group: "hero", initialValue: "Dubai, UAE", description: 'Public location, e.g. "Dubai, UAE". The nav clock shows the part before the comma.' }),
     defineField({ name: "availability", title: "Availability line", type: "string", group: "hero", description: "The small line above the headline." }),
     defineField({
       name: "heroLines",
@@ -72,7 +73,7 @@ export const siteSettings = defineType({
       ],
     }),
 
-    defineField({ name: "aboutText", title: "About text", type: "text", rows: 5, group: "about" }),
+    defineField({ name: "aboutText", title: "About text (summary)", type: "text", rows: 6, group: "about" }),
     defineField({ name: "languages", title: "Languages", type: "array", group: "about", of: [defineArrayMember({ type: "string" })] }),
     { ...imageWithAlt("photo", "Photo", "Portrait, at least 800 px wide. Shown in the About section."), group: "about" },
 
