@@ -654,8 +654,15 @@
   }
   @media (min-width: 760px) {
     .stats {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 32px;
+    }
+  }
+  @media (min-width: 1100px) {
+    .stats {
+      grid-template-columns: none;
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
     }
   }
   .xp {
@@ -693,6 +700,19 @@
       gap: 40px;
       padding: 34px 0;
     }
+  }
+  .xp-list {
+    list-style: disc;
+    margin: 12px 0 0;
+    padding-left: 1.1em;
+    max-width: 680px;
+    color: var(--muted);
+  }
+  .xp-list li + li {
+    margin-top: 6px;
+  }
+  .xp-list li::marker {
+    color: var(--accent);
   }
   .edu-h {
     margin: 56px 0 8px;
@@ -780,8 +800,8 @@
   }
   @media (min-width: 900px) {
     .ach-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 32px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 32px;
     }
     .ach,
     .ach:last-child {
@@ -789,6 +809,16 @@
       border-top: 1px solid var(--line);
       padding: 28px 0 0;
     }
+  }
+
+  @media (min-width: 1100px) {
+    .ach-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .ach .cred {
+    color: var(--muted);
+    overflow-wrap: anywhere;
   }
 
   /* blog list */

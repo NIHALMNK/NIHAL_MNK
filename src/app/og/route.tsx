@@ -38,7 +38,7 @@ export async function GET() {
           ))}
         </div>
         <div style={{ display: "flex", fontSize: 28, color: "#959bad" }}>
-          {s.name} · Web developer in {s.location}
+          {s.name} · {s.jobTitle} · {s.location}
         </div>
       </div>
     ),

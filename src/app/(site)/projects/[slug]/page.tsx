@@ -51,10 +51,22 @@ export default async function ProjectPage({ params }: Props) {
               ))}
             </ul>
           )}
+          {p.highlights.length > 0 && (
+            <ul className="xp-list max-w-[560px]">
+              {p.highlights.map((h, i) => (
+                <li key={i}>{h}</li>
+              ))}
+            </ul>
+          )}
           <div className="cta-row mt-2">
             {p.liveUrl && (
               <a className="btn btn-solid" href={p.liveUrl} target="_blank" rel="noopener">
                 Visit site ↗
+              </a>
+            )}
+            {p.codeUrl && (
+              <a className="btn btn-line" href={p.codeUrl} target="_blank" rel="noopener">
+                View code ↗
               </a>
             )}
             <Link className="btn btn-line" href="/#contact">

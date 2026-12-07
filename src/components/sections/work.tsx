@@ -25,11 +25,21 @@ export function Work({ heading, projects }: { heading: SectionHeading; projects:
                     ))}
                   </ul>
                 )}
-                {p.liveUrl && (
-                  <a className="visit" href={p.liveUrl} target="_blank" rel="noopener">
-                    Visit site<span className="sr-only-text">: {p.name} (opens in a new tab)</span> ↗
-                  </a>
-                )}
+                <div className="flex flex-wrap gap-x-6">
+                  {p.liveUrl && (
+                    <a className="visit" href={p.liveUrl} target="_blank" rel="noopener">
+                      Visit site<span className="sr-only-text">: {p.name} (opens in a new tab)</span> ↗
+                    </a>
+                  )}
+                  {p.codeUrl && (
+                    <a className="visit" href={p.codeUrl} target="_blank" rel="noopener">
+                      Code<span className="sr-only-text">: {p.name} source (opens in a new tab)</span> ↗
+                    </a>
+                  )}
+                  <Link className="visit" href={`/projects/${p.slug}`}>
+                    Details<span className="sr-only-text">: {p.name}</span> &rarr;
+                  </Link>
+                </div>
               </div>
             </article>
           ))}

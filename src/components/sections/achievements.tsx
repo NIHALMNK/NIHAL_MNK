@@ -14,6 +14,7 @@ export function Achievements({ heading, items }: { heading: SectionHeading; item
               <h3>{a.title}</h3>
               <p className="iss">{a.issuer}</p>
               {a.description && <p>{a.description}</p>}
+              {a.credentialId && <p className="cred mono">Credential ID {a.credentialId}</p>}
               {a.certificateUrl && (
                 <a className="visit" href={a.certificateUrl} target="_blank" rel="noopener">
                   View certificate<span className="sr-only-text">: {a.title} (opens in a new tab)</span> ↗

@@ -34,6 +34,13 @@ export function Experience({ heading, experience, stats, education }: Props) {
                   {x.place ? `, ${x.place}` : ""}
                 </p>
                 {x.description && <p>{x.description}</p>}
+                {x.bullets.length > 0 && (
+                  <ul className="xp-list">
+                    {x.bullets.map((b, i) => (
+                      <li key={i}>{b}</li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </article>
           ))}

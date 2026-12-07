@@ -30,7 +30,7 @@ export function Nav({ settings }: { settings: SiteSettings }) {
           ))}
         </nav>
         <div className="flex items-center gap-2.5">
-          <DubaiClock label={settings.location} />
+          <DubaiClock label={settings.location.split(",")[0].trim()} />
           <ThemeToggle />
           {wa ? (
             <a className="btn-ghost is-accent" href={wa} target="_blank" rel="noopener">

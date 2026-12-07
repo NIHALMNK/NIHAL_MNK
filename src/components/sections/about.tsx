@@ -24,7 +24,9 @@ export function About({ settings }: { settings: SiteSettings }) {
               <span key={i}>{w + (i < words.length - 1 ? " " : "")}</span>
             ))}
           </p>
-          {settings.languages.length > 0 && <p className="langs mono rv">{settings.languages.join(" / ")}</p>}
+          <p className="langs mono rv">
+            {[settings.jobTitle, settings.location, ...settings.languages].filter(Boolean).join(" / ")}
+          </p>
         </div>
       </div>
     </section>
