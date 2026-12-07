@@ -16,11 +16,15 @@ export async function POST(req: NextRequest) {
   try {
     const { isValidSignature, body } = await parseBody<WebhookPayload>(req, secret, true);
     if (!isValidSignature) {
+      console.warn("[revalidate] Rejected a webhook call: its signature does not match SANITY_REVALIDATE_SECRET.");
       return NextResponse.json({ ok: false, error: "Invalid signature." }, { status: 401 });
     }
     const type = body?._type;
     const tags = ["sanity", ...(type ? [type] : [])];
-    for (const tag of tags) revalidateTag(tag, "max");
+    // Expire now, so the very next visit fetches fresh content (with "max" the first visit after
+    // publishing would still get the old page).
+    for (const tag of tags) revalidateTag(tag, { expire: 0 });
+    console.info(`[revalidate] ${tags.join(", ")}`);
     return NextResponse.json({ ok: true, revalidated: tags, now: Date.now() });
   } catch (err) {
     console.error("[revalidate]", err);

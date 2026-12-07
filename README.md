@@ -227,7 +227,7 @@ scripts/seed.ts
 
 **Caching.** Pages are statically generated. Every Sanity query is cached with tags (`sanity` plus
 the document type). The webhook marks those tags stale, so the next visit renders fresh content.
-Pages also refresh at most hourly on their own.
+Pages also re-check Sanity at most once a minute on their own, so a publish shows up within a minute even without the webhook.
 
 **If Sanity is down**, visitors still get a full page: the cached copy keeps being served (a failed
 refresh never replaces it). If nothing is cached yet, the server's last good response is used, and

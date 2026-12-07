@@ -49,8 +49,11 @@ function describe(error: unknown): { key: string; message: string } {
 
 if (sanityConfigProblem && process.env.NEXT_PUBLIC_SANITY_PROJECT_ID) warnOnce("config", `${sanityConfigProblem}.`);
 
-/** Pages are rebuilt at most hourly by time; publishing in Studio revalidates them within seconds. */
-const REVALIDATE_SECONDS = 3600;
+/**
+ * Content is re-checked at most once a minute (only when someone visits), so a publish shows up
+ * within a minute even if the webhook is missing or misconfigured; the webhook makes it instant.
+ */
+const REVALIDATE_SECONDS = 60;
 
 /**
  * Content resilience, in order:

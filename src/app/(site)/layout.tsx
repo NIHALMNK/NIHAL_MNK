@@ -7,8 +7,8 @@ import { siteUrl } from "@/lib/site";
 import { getSettings } from "@/sanity/fetch";
 import { imageUrl } from "@/lib/cloudinary";
 
-/** Safety net: even if a build ran while Sanity was unreachable, pages refresh hourly. */
-export const revalidate = 3600;
+/** Safety net: pages re-check Sanity at most once a minute, even without the publish webhook. */
+export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
