@@ -11,6 +11,12 @@ export const experience = defineType({
     defineField({ name: "place", type: "string" }),
     defineField({ name: "startDate", title: "Start", type: "date", options: { dateFormat: "MMM YYYY" }, validation: (r) => r.required() }),
     defineField({ name: "endDate", title: "End", type: "date", options: { dateFormat: "MMM YYYY" }, description: "Leave empty if you still work here (shows “Present”)." }),
+    defineField({
+      name: "period",
+      title: "Dates as text (optional)",
+      type: "string",
+      description: "Shown instead of Start/End when set, e.g. “2025” when you do not have exact months.",
+    }),
     defineField({ name: "description", title: "Summary (optional)", type: "text", rows: 2 }),
     defineField({
       name: "bullets",
@@ -23,10 +29,10 @@ export const experience = defineType({
   ],
   orderings: [...byOrder, { title: "Newest first", name: "startDesc", by: [{ field: "startDate", direction: "desc" }] }],
   preview: {
-    select: { role: "role", company: "company", start: "startDate", end: "endDate" },
-    prepare: ({ role, company, start, end }) => ({
+    select: { role: "role", company: "company", start: "startDate", end: "endDate", period: "period" },
+    prepare: ({ role, company, start, end, period }) => ({
       title: role,
-      subtitle: `${company ?? ""} · ${start ? String(start).slice(0, 7) : "?"} to ${end ? String(end).slice(0, 7) : "present"}`,
+      subtitle: `${company ?? ""} · ${period || `${start ? String(start).slice(0, 7) : "?"} to ${end ? String(end).slice(0, 7) : "present"}`}`,
     }),
   },
 });

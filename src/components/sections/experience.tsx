@@ -25,7 +25,7 @@ export function Experience({ heading, experience, stats, education }: Props) {
           {experience.map((x) => (
             <article className="xp rv" key={x._id}>
               <p className="when mono">
-                {formatMonth(x.startDate)} to {formatMonth(x.endDate)}
+                {x.period || `${formatMonth(x.startDate)} to ${formatMonth(x.endDate)}`}
               </p>
               <div>
                 <h3>{x.role}</h3>

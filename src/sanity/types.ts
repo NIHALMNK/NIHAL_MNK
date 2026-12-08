@@ -81,6 +81,8 @@ export type Experience = {
   place: string;
   startDate: string;
   endDate?: string | null;
+  /** Free-text dates shown instead of the start/end range, e.g. "2025". */
+  period?: string | null;
   description?: string | null;
   bullets: string[];
 };

@@ -22,7 +22,7 @@ const ordered = `| order(coalesce(order, 999) asc, _createdAt asc)`;
 export const homeQuery = groq`{
   "services": *[_type == "service"] ${ordered} {_id, title, description},
   "projects": *[_type == "project" && featured == true && defined(slug.current)] ${ordered} {${projectFields}},
-  "experience": *[_type == "experience"] ${ordered} {_id, role, company, place, startDate, endDate, description, "bullets": coalesce(bullets, [])},
+  "experience": *[_type == "experience"] ${ordered} {_id, role, company, place, startDate, endDate, period, description, "bullets": coalesce(bullets, [])},
   "stats": *[_type == "stat" && verified == true] ${ordered} {_id, number, label, verified},
   "skills": *[_type == "skillGroup"] ${ordered} {_id, name, "chips": coalesce(chips, [])},
   "achievements": *[_type == "achievement"] ${ordered} {_id, title, issuer, date, description, certificateUrl, credentialId},
