@@ -5,6 +5,7 @@ import { ProjectTile } from "@/components/project-tile";
 import { Footer } from "@/components/site/footer";
 import { Media } from "@/components/media";
 import { stillUrl } from "@/lib/cloudinary";
+import { jsonLd, siteUrl } from "@/lib/site";
 import { getProject, getSettings, getSlugs } from "@/sanity/fetch";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -18,13 +19,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProject(slug);
   if (!p) return {};
+  const title = `${p.name}: ${p.kind}`;
+  const images = p.media ? [{ url: stillUrl(p.media, 1200, 1200 / 630), width: 1200, height: 630, alt: p.media.alt || p.name }] : undefined;
   return {
-    title: `${p.name}: ${p.kind}`,
+    title,
     description: p.description,
     alternates: { canonical: `/projects/${p.slug}` },
-    openGraph: p.media
-      ? { images: [{ url: stillUrl(p.media, 1200, 1200 / 630), width: 1200, height: 630 }] }
-      : undefined,
+    openGraph: { type: "article", url: `/projects/${p.slug}`, title, description: p.description, ...(images ? { images } : {}) },
+    twitter: { card: "summary_large_image", title, description: p.description, ...(images ? { images: images.map((i) => i.url) } : {}) },
   };
 }
 
@@ -32,8 +34,35 @@ export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
   const [settings, p] = await Promise.all([getSettings(), getProject(slug)]);
   if (!p) notFound();
+  const url = `${siteUrl}/projects/${p.slug}`;
+  const ld = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CreativeWork",
+        "@id": `${url}#work`,
+        name: p.name,
+        headline: `${p.name}: ${p.kind}`,
+        description: p.description,
+        url,
+        ...(p.media ? { image: stillUrl(p.media, 1200) } : {}),
+        keywords: p.tech.join(", "),
+        creator: { "@type": "Person", "@id": `${siteUrl}/#person`, name: settings.name },
+        ...(p.liveUrl ? { sameAs: [p.liveUrl, ...(p.codeUrl ? [p.codeUrl] : [])] } : {}),
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${siteUrl}/` },
+          { "@type": "ListItem", position: 2, name: "Projects", item: `${siteUrl}/projects` },
+          { "@type": "ListItem", position: 3, name: p.name, item: url },
+        ],
+      },
+    ],
+  };
   return (
     <div className="wrap pt-8 pb-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(ld) }} />
       <Link className="visit mono" href="/projects">
         &larr; All projects
       </Link>

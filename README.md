@@ -20,8 +20,9 @@ updates within seconds. No code change, no redeploy.
 6. [Add the publish webhook](#6-add-the-publish-webhook)
 7. [Push to your own GitHub](#7-push-to-your-own-github)
 8. [Editing guide](#8-editing-guide)
-9. [How it works](#9-how-it-works)
-10. [Still to provide](#10-still-to-provide)
+9. [Google Ads, Meta and tracking](#9-google-ads-meta-and-tracking)
+10. [How it works](#10-how-it-works)
+11. [Still to provide](#11-still-to-provide)
 
 ---
 
@@ -207,7 +208,53 @@ Stats (3 live apps, 200+ leads, 100+ inquiries, 99%+ uptime) are hidden until ve
   External URL to link to a post published elsewhere.
 - **Services**: Services. There is no price field by design; every service shows "Get a quote".
 
-## 9. How it works
+## 9. Google Ads, Meta and tracking
+
+Everything here is off until you add the IDs, so the site works without any of it. All values go in
+**Vercel > Project > Settings > Environment Variables** (Production). `NEXT_PUBLIC_*` values are
+built into the page, so **redeploy** after adding or changing one.
+
+| Variable | Where to find it | Secret? |
+|---|---|---|
+| `NEXT_PUBLIC_GA4_ID` | Google Analytics > Admin > Data streams > your web stream > Measurement ID (`G-…`) | no |
+| `NEXT_PUBLIC_GOOGLE_ADS_ID` | Google Ads > Goals > Conversions > a conversion > Tag setup > "Use Google tag" (`AW-…`) | no |
+| `NEXT_PUBLIC_GOOGLE_ADS_LEAD_LABEL` | the part after `/` in `send_to: 'AW-…/xxxx'` of a **Submit lead form** conversion | no |
+| `NEXT_PUBLIC_GOOGLE_ADS_CONTACT_LABEL` | the same, for a **Contact** conversion (WhatsApp, email, phone clicks). Optional | no |
+| `NEXT_PUBLIC_META_PIXEL_ID` | Meta Events Manager > Data sources > your Pixel (digits only) | no |
+| `META_CAPI_ACCESS_TOKEN` | Events Manager > your Pixel > Settings > Conversions API > Generate access token | **yes** (mark Sensitive) |
+| `META_CAPI_TEST_EVENT_CODE` | Events Manager > Test events. Set only while testing, then delete | no |
+| `GOOGLE_SITE_VERIFICATION` | Search Console > Add property > URL prefix > HTML tag: only the `content` value | no |
+| `META_DOMAIN_VERIFICATION` | Business settings > Brand safety > Domains > Meta-tag: only the `content` value | no |
+
+**What gets tracked**
+
+- Google tag (GA4 + Google Ads) with **Consent Mode v2**: everything is denied by default; a banner
+  asks once and remembers the choice. "Cookie settings" in the footer reopens it.
+- Page views on every page, including client-side navigation.
+- **Contact**: a click on any WhatsApp, email or phone link. GA4 `contact`, Ads conversion (contact
+  label), Meta `Contact`.
+- **Lead**: a successful contact-form send. GA4 `generate_lead`, Ads conversion (lead label, with
+  enhanced conversions from the email), Meta `Lead`. If the CAPI token is set, the same Lead is also
+  sent server-side with the same event ID, so Meta counts it once.
+- The Meta Pixel only loads after the visitor accepts.
+- UTM tags and click IDs (`gclid`, `gbraid`, `wbraid`, `fbclid`) are kept for the visit and added to the
+  contact email as a "Source" block, so you can see which ad brought each lead.
+
+**Set up the conversions**
+
+1. Google Ads > Goals > Conversions > New > Website > enter the domain > **Add manually**: create
+   "Submit lead form" (count: One) and optionally "Contact" (count: One). Copy the IDs and labels above.
+2. Link Google Ads and GA4 (GA4 Admin > Product links), and optionally import `generate_lead` as a
+   conversion instead.
+3. Google Ads > Conversions > Settings: turn on **Enhanced conversions for leads** (Google tag).
+4. Meta Events Manager: verify the domain, then in **Aggregated event measurement**, rank `Lead` first.
+5. Search Console: verify the site, then submit `https://www.nihalmnk.site/sitemap.xml`.
+6. Check it: open the site with `?utm_source=test`, accept the banner, and use Google Tag Assistant
+   and Meta Pixel Helper. Send one form message with `META_CAPI_TEST_EVENT_CODE` set and look in Test events.
+
+The privacy notice at `/privacy` lists only the providers that are switched on.
+
+## 10. How it works
 
 ```
 src/
@@ -243,7 +290,7 @@ https://pagespeed.web.dev after deploying.
 **Theme.** Dark by default; the Theme button switches to light and remembers the choice. next-themes
 sets it before first paint, so there is no flash.
 
-## 10. Still to provide
+## 11. Still to provide
 
 Everything marked `TODO(nihal)` in `src/content/seed.ts`:
 

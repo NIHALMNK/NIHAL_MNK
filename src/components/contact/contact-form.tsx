@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
+import { getAttribution, hasConsent, newEventId, trackLead } from "@/lib/analytics";
 import type { ContactData } from "@/lib/contact";
 import { waLink, whatsappMessage } from "@/lib/site";
 
@@ -37,15 +38,18 @@ export function ContactForm({ needs, whatsappNumber }: { needs: string[]; whatsa
     }
     setErrors({});
     setStatus({ kind: "sending" });
+    // Shared by the browser and server lead events, so Meta counts the lead once.
+    const eventId = newEventId();
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(raw),
+        body: JSON.stringify({ ...raw, tracking: { eventId, consent: hasConsent(), source: getAttribution() } }),
       });
       const body = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string; fields?: Partial<Record<Field, string>> };
       if (res.ok && body.ok) {
         setStatus({ kind: "sent", data: parsed.data });
+        trackLead(eventId, parsed.data.need, parsed.data.reply);
         formRef.current?.reset();
       } else {
         if (body.fields) setErrors(body.fields);

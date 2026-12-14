@@ -1,9 +1,34 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { after, NextResponse, type NextRequest } from "next/server";
 import { Resend } from "resend";
 import { z } from "zod";
 import { contactSchema } from "@/lib/contact";
 import { whatsappMessage } from "@/lib/site";
 import { rateLimit } from "@/lib/rate-limit";
+import { metaCapiEnabled, sendMetaLead } from "@/lib/meta-capi";
+
+/** Sent alongside the form by the browser: lead event ID, cookie consent and the ad source. */
+const trackingSchema = z
+  .object({
+    eventId: z.string().regex(/^[A-Za-z0-9-]{8,64}$/),
+    consent: z.boolean(),
+    source: z.record(z.string(), z.string().max(300)).optional().default({}),
+  })
+  .partial()
+  .optional();
+
+const SOURCE_LABELS: Record<string, string> = {
+  utm_source: "Source",
+  utm_medium: "Medium",
+  utm_campaign: "Campaign",
+  utm_term: "Keyword",
+  utm_content: "Ad",
+  gclid: "Google Ads click",
+  gbraid: "Google Ads click (app)",
+  wbraid: "Google Ads click (web-to-app)",
+  fbclid: "Meta ad click",
+  landing: "Landing page",
+  referrer: "Came from",
+};
 
 const escape = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -40,6 +65,14 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Please check the highlighted fields.", fields }, { status: 422 });
   }
   const d = parsed.data;
+  const t = trackingSchema.safeParse((json as { tracking?: unknown }).tracking);
+  const track = t.success ? (t.data ?? {}) : {};
+  const sourceRows: [string, string][] = Object.entries(track.source ?? {})
+    .filter(([k]) => k in SOURCE_LABELS)
+    .map(([k, v]) => [SOURCE_LABELS[k], v]);
+  if (!sourceRows.some(([k]) => k === "Source" || k === "Google Ads click" || k === "Meta ad click" || k === "Came from")) {
+    sourceRows.unshift(["Source", "Direct or unknown"]);
+  }
 
   const apiKey = process.env.RESEND_API_KEY;
   const to = process.env.CONTACT_EMAIL;
@@ -58,6 +91,7 @@ export async function POST(req: NextRequest) {
     ["Business", d.business || "Not given"],
     ["Needs", d.need],
     ["Message", d.message || "None"],
+    ...sourceRows,
   ];
   const text = rows.map(([k, v]) => `${k}: ${v}`).join("\n") + `\n\nWhatsApp draft:\n${whatsappMessage(d)}`;
   const html =
@@ -83,6 +117,24 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { ok: false, error: "Your message could not be sent right now. Please try again, or use WhatsApp." },
       { status: 502 },
+    );
+  }
+
+  // After the reply is sent: the server copy of the Meta Lead, only with cookie consent.
+  if (track.consent && track.eventId && metaCapiEnabled()) {
+    const eventId = track.eventId;
+    after(() =>
+      sendMetaLead({
+        eventId,
+        reply: d.reply,
+        name: d.name,
+        need: d.need,
+        sourceUrl: req.headers.get("referer") || `${req.nextUrl.origin}/`,
+        ip,
+        userAgent: req.headers.get("user-agent") || undefined,
+        fbp: req.cookies.get("_fbp")?.value,
+        fbc: req.cookies.get("_fbc")?.value,
+      }),
     );
   }
 
